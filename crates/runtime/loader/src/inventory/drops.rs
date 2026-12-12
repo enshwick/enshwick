@@ -26,8 +26,10 @@ use crate::engine::loader::Loader;
 const TEMPLATE: &str = "Base_LootPickup_Generic_Gravity";
 /// The component a pickup holds its item in.
 const PICKUP: &str = "keen::ecs::PickupItem";
+const RUNTIME_PICKUP: &str = "keen::ecs::DynamicRuntimePickupItem";
+const PICKUP_DATA: &str = "keen::ecs::PickupItemData";
 
-/// The pickup template and where `PickupItem` keeps its fields.
+/// The pickup template and where the reflected pickup component keeps its fields.
 #[derive(Debug, Clone, Copy)]
 struct Layout {
     template: [u8; 16],
@@ -35,6 +37,7 @@ struct Layout {
     size: usize,
     item: usize,
     level: usize,
+    narrow_level: bool,
     rarity: usize,
     amount: usize,
 }
@@ -127,12 +130,41 @@ pub(crate) fn start(loader: &'static Loader) {
 }
 
 fn read_layout(loader: &Loader) -> Result<Layout, ReadLayoutError> {
+    use enshwick_gamedata::reflect::LookupError;
     let reflection = &loader.reflection;
-    let info = reflection.type_info(PICKUP)?;
+    // Newer builds spawn the dynamic component containing PickupItemData,
+    // not the static PickupItem (which no longer holds an itemId).
+    // Only absence permits the legacy path; ambiguity is not absence.
+    let (info, fields, base, narrow_level) = match reflection.type_info(RUNTIME_PICKUP) {
+        Ok(info) => {
+            let data = reflection.type_info(PICKUP_DATA)?;
+            let mut found = info.fields().iter().filter(|f| f.name() == "data");
+            let (Some(held), None) = (found.next(), found.next()) else {
+                return Err(ReadLayoutError::Field("data"));
+            };
+            if held.type_name() != Some(PICKUP_DATA) {
+                return Err(ReadLayoutError::Field("data"));
+            }
+            let at = held.offset();
+            if data.size() == 0
+                || at
+                    .checked_add(u64::from(data.size()))
+                    .is_none_or(|end| end > u64::from(info.size()))
+            {
+                return Err(ReadLayoutError::Field("data"));
+            }
+            (info, data, at, true)
+        }
+        Err(LookupError::Missing(_)) => {
+            let info = reflection.type_info(PICKUP)?;
+            (info, info, 0, false)
+        }
+        Err(why) => return Err(why.into()),
+    };
     // A field whose type the build widened or narrowed would take its
-    // neighbour's bytes: each must hold what `pickup` writes into it.
+    // neighbour's bytes: each must hold what pickup writes into it.
     let field = |name: &'static str, width: u32| {
-        let mut found = info.fields().iter().filter(|f| f.name() == name);
+        let mut found = fields.fields().iter().filter(|f| f.name() == name);
         let (Some(held), None) = (found.next(), found.next()) else {
             return Err(ReadLayoutError::Field(name));
         };
@@ -141,7 +173,11 @@ fn read_layout(loader: &Loader) -> Result<Layout, ReadLayoutError> {
             .and_then(|ty| reflection.type_info(ty).ok())
             .map(enshwick_gamedata::reflect::TypeInfo::size);
         let at = held.offset();
-        if size != Some(width) || at + u64::from(width) > u64::from(info.size()) {
+        if size != Some(width)
+            || at
+                .checked_add(u64::from(width))
+                .is_none_or(|end| end > u64::from(fields.size()))
+        {
             return Err(ReadLayoutError::Width {
                 field: name,
                 at,
@@ -149,21 +185,55 @@ fn read_layout(loader: &Loader) -> Result<Layout, ReadLayoutError> {
                 width,
             });
         }
-        usize::try_from(at).map_err(|_| ReadLayoutError::Field(name))
+        base.checked_add(at)
+            .and_then(|at| usize::try_from(at).ok())
+            .ok_or(ReadLayoutError::Field(name))
     };
     let template = match crate::engine::archive::vanilla(loader).map(|v| v.template(TEMPLATE)) {
         Ok(Ok(guid)) => guid.0,
         why => return Err(ReadLayoutError::Template(format!("{why:?}"))),
     };
-    Ok(Layout {
+    let layout = Layout {
         template,
         hash: crate::engine::world::type_hash(info.va()).ok_or(ReadLayoutError::Type)?,
         size: usize::try_from(info.size()).map_err(|_| ReadLayoutError::Type)?,
         item: field("itemId", 4)?,
-        level: field("level", 4)?,
+        level: field("level", if narrow_level { 1 } else { 4 })?,
+        narrow_level,
         rarity: field("rarity", 1)?,
         amount: field("pickupAmount", 2)?,
-    })
+    };
+    if !layout.valid() {
+        return Err(ReadLayoutError::Type);
+    }
+    Ok(layout)
+}
+
+impl Layout {
+    /// All written fields must fit without overlapping.
+    fn valid(&self) -> bool {
+        let mut fields = [
+            (self.item, 4),
+            (self.level, if self.narrow_level { 1 } else { 4 }),
+            (self.rarity, 1),
+            (self.amount, 2),
+        ];
+        fields.sort_unstable_by_key(|&(at, _)| at);
+        let mut end = 0;
+        for (at, width) in fields {
+            if at < end {
+                return false;
+            }
+            let Some(next) = at.checked_add(width) else {
+                return false;
+            };
+            if next > self.size {
+                return false;
+            }
+            end = next;
+        }
+        true
+    }
 }
 
 /// Why the pickup's layout does not read on this build.
@@ -173,13 +243,13 @@ enum ReadLayoutError {
     #[error(transparent)]
     Reflection(#[from] enshwick_gamedata::reflect::LookupError),
     /// The pickup type has no hash or size the loader can use.
-    #[error("{pickup} has no usable type hash or size", pickup = PICKUP)]
+    #[error("pickup has no usable type hash, size or non-overlapping layout")]
     Type,
     /// A field is missing or more than one carries its name.
-    #[error("{pickup}.{0} missing or ambiguous", pickup = PICKUP)]
+    #[error("pickup field {0} missing, ambiguous or invalid")]
     Field(&'static str),
     /// A field's type is not as wide as what a drop writes into it.
-    #[error("{pickup}.{field} at {at} holds {size:?} bytes, not {width}", pickup = PICKUP)]
+    #[error("pickup field {field} at {at} holds {size:?} bytes, not {width} or outside its type")]
     Width {
         field: &'static str,
         at: u64,
@@ -219,18 +289,29 @@ impl crate::engine::off_thread::ReadFailure for ReadLayoutError {
     const THREAD: Self = Self::Thread;
 }
 
-/// `PickupItem`'s bytes for `request` on `layout`, `None` for a count or a
-/// rarity the game does not hold.
+/// The pickup bytes for `request`, or `None` for a malformed layout or a
+/// count, level or rarity the game does not hold.
 fn pickup(layout: &Layout, request: &DropRequest) -> Option<Vec<u8>> {
     let amount = u16::try_from(request.count).ok().filter(|&n| n != 0)?;
     let rarity = u8::try_from(request.rarity)
         .ok()
         .filter(|&r| ItemRarity::from_raw(r).is_some())?;
+    if !layout.valid() {
+        return None;
+    }
+    let level = request.level.to_le_bytes();
+    let level = if layout.narrow_level {
+        // Do not truncate a level that this build cannot represent.
+        u8::try_from(request.level).ok()?;
+        &level[..1]
+    } else {
+        &level[..]
+    };
     Some(crate::world::spawns::bytes(
         layout.size,
         &[
             (layout.item, &request.item.get().to_le_bytes()),
-            (layout.level, &request.level.to_le_bytes()),
+            (layout.level, level),
             (layout.rarity, &[rarity]),
             (layout.amount, &amount.to_le_bytes()),
         ],
@@ -292,6 +373,7 @@ mod tests {
         size: 28,
         item: 0,
         level: 20,
+        narrow_level: false,
         rarity: 24,
         amount: 26,
     };
@@ -315,6 +397,78 @@ mod tests {
         assert_eq!(bytes[20..24], 9_u32.to_le_bytes());
         assert_eq!(bytes[24], 2);
         assert_eq!(bytes[26..28], 300_u16.to_le_bytes());
+    }
+
+    const RUNTIME_LAYOUT: Layout = Layout {
+        template: [1; 16],
+        hash: 8,
+        size: 8,
+        item: 0,
+        level: 4,
+        narrow_level: true,
+        rarity: 5,
+        amount: 6,
+    };
+
+    #[test]
+    fn a_runtime_pickup_holds_the_nested_data_in_eight_bytes() {
+        let bytes = pickup(&RUNTIME_LAYOUT, &request(300, 2)).unwrap();
+        assert_eq!(bytes, [0x2a, 0, 0, 0, 9, 2, 0x2c, 1]);
+    }
+
+    #[test]
+    fn a_level_must_fit_the_builds_level_field() {
+        let mut req = request(1, 0);
+        req.level = 255;
+        assert_eq!(pickup(&RUNTIME_LAYOUT, &req).unwrap()[4], 255);
+        req.level = 256;
+        assert!(pickup(&RUNTIME_LAYOUT, &req).is_none());
+        assert_eq!(
+            pickup(&LAYOUT, &req).unwrap()[20..24],
+            256_u32.to_le_bytes()
+        );
+        req.level = u32::MAX;
+        assert!(pickup(&RUNTIME_LAYOUT, &req).is_none());
+        assert_eq!(
+            pickup(&LAYOUT, &req).unwrap()[20..24],
+            u32::MAX.to_le_bytes()
+        );
+    }
+
+    #[test]
+    fn malformed_pickup_layouts_are_refused() {
+        for layout in [
+            Layout {
+                size: 7,
+                ..RUNTIME_LAYOUT
+            },
+            Layout {
+                level: 5,
+                ..RUNTIME_LAYOUT
+            },
+            Layout {
+                amount: usize::MAX,
+                ..RUNTIME_LAYOUT
+            },
+            Layout {
+                narrow_level: false,
+                ..RUNTIME_LAYOUT
+            },
+        ] {
+            assert!(!layout.valid());
+            assert!(pickup(&layout, &request(1, 0)).is_none());
+        }
+    }
+
+    #[test]
+    fn a_runtime_pickup_refuses_unrepresentable_amounts_and_rarities() {
+        assert!(pickup(&RUNTIME_LAYOUT, &request(0, 0)).is_none());
+        assert!(pickup(&RUNTIME_LAYOUT, &request(65_536, 0)).is_none());
+        assert!(pickup(&RUNTIME_LAYOUT, &request(1, 200)).is_none());
+        assert_eq!(
+            pickup(&RUNTIME_LAYOUT, &request(65_535, 0)).unwrap()[6..8],
+            [255, 255]
+        );
     }
 
     #[test]
