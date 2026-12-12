@@ -375,6 +375,7 @@ fn arm_watched(loader: &Loader, frame: Option<FrameSlot>, watching: Option<&mut 
 fn initialise(loader: &Loader, order: &[&Library], mut watching: Option<&mut Watching>) {
     // A dry run initialises too, so the host is named here, not in `start` alone.
     crate::engine::profile::on_host(&host::API);
+    crate::world::voxels::prepare_bounds(loader);
     for (index, library) in order.iter().enumerate() {
         let record = &loader.mods[index];
         if record.off.load(Ordering::Acquire) {

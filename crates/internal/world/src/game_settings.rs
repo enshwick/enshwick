@@ -35,6 +35,7 @@
 
 use core::time::Duration;
 
+use crate::abi::{Status, Str};
 use crate::content::EngineFacts;
 use crate::engine_enum::Values;
 use crate::engine_ids as ids;
@@ -42,7 +43,7 @@ use crate::{BaseLoad, WorldError};
 use crate::{Host, Off};
 
 macro_rules! game_enum {
-    ($(#[$doc:meta])* $name:ident: $field:ident { $($(#[$vdoc:meta])* $variant:ident = $id:path,)* }) => {
+    ($(#[$doc:meta])* $name:ident: $field:ident { $($(#[$vdoc:meta])* $variant:ident = $id:path,)* } $(, $unavailable:ident)?) => {
         $(#[$doc])*
         /// The loader reads the game's value of each variant by its
         /// constant's name.
@@ -54,6 +55,10 @@ macro_rules! game_enum {
         #[non_exhaustive]
         pub enum $name {
             $($(#[$vdoc])* $variant,)*
+            $(
+                /// The setting is not available on the running game build.
+                $unavailable,
+            )?
             /// A value this API does not name, kept as the game gave it.
             Other(u8),
         }
@@ -73,6 +78,7 @@ macro_rules! game_enum {
             }
             fn encode(&self, out: &mut [u8], enums: &Enums) -> bool {
                 let value = match *self {
+                    $(Self::$unavailable => None,)?
                     Self::Other(raw) => Some(raw),
                     variant => enums.$field.value(variant).and_then(|v| u8::try_from(v).ok()),
                 };
@@ -137,7 +143,7 @@ game_enum! {
         Hard = ids::GENERIC_DIFFICULTY_HARD,
         /// Very hard.
         VeryHard = ids::GENERIC_DIFFICULTY_VERY_HARD,
-    }
+    }, Unavailable
 }
 
 game_enum! {
@@ -302,6 +308,39 @@ impl Value for Duration {
     }
 }
 
+/// A removed setting is optional, not a byte in the old layout. A named
+/// field that still exists but fails the typed lookup is not a removal.
+fn fishing_offset(load: &BaseLoad, size: usize) -> Result<Option<usize>, Off> {
+    let host = load.host();
+    let mut at = 0u64;
+    let status = (host.api().constant)(
+        host.handle(),
+        Str::new(ids::GAME_SETTINGS_FISHING_DIFFICULTY),
+        &raw mut at,
+    );
+    let reflected = if status == Status::MISSING {
+        (host.api().field_offset)(
+            host.handle(),
+            Str::new(ids::GAME_SETTINGS),
+            Str::new("fishingDifficulty"),
+            &raw mut at,
+        )
+    } else {
+        Status::OK
+    };
+    match (status, reflected) {
+        (Status::OK, _) => usize::try_from(at)
+            .ok()
+            .filter(|&at| at < size)
+            .map(Some)
+            .ok_or_else(|| Off::new("game_settings.fishing_difficulty: past the end")),
+        (Status::MISSING, Status::MISSING) => Ok(None),
+        _ => Err(Off::new(format!(
+            "game_settings.fishing_difficulty: typed lookup {status:?}, reflection {reflected:?}"
+        ))),
+    }
+}
+
 macro_rules! settings {
     ($($(#[$doc:meta])* $field:ident: $ty:ty = $id:path,)*) => {
         /// The server's game settings, typed; read and changed through
@@ -315,12 +354,16 @@ macro_rules! settings {
         #[non_exhaustive]
         pub struct Settings {
             $($(#[$doc])* pub $field: $ty,)*
+            /// How hard fishing is. `Unavailable` on builds that keep
+            /// fishing difficulty in the player's accessibility settings.
+            pub fishing_difficulty: GenericDifficulty,
         }
 
         /// Where each field lies, as the loader answers its id.
         #[derive(Clone, Copy, Debug)]
         struct Offsets {
             $($field: usize,)*
+            fishing_difficulty: Option<usize>,
         }
 
         impl Offsets {
@@ -328,30 +371,42 @@ macro_rules! settings {
                 Ok(Self {
                     $($field: {
                         let at = load.offset($id)?;
-                        if at + <$ty as Value>::SIZE > size {
+                        if at.checked_add(<$ty as Value>::SIZE).is_none_or(|end| end > size) {
                             return Err(Off::new(format!("{}: past the end", $id)));
                         }
                         at
                     },)*
+                    fishing_difficulty: fishing_offset(load, size)?,
                 })
             }
 
             fn decode(&self, bytes: &[u8], enums: &Enums) -> Settings {
                 Settings {
                     $($field: <$ty as Value>::decode(&bytes[self.$field..self.$field + <$ty as Value>::SIZE], enums),)*
+                    fishing_difficulty: self.fishing_difficulty.map_or(
+                        GenericDifficulty::Unavailable,
+                        |at| GenericDifficulty::decode(&bytes[at..at + 1], enums),
+                    ),
                 }
             }
 
             /// Writes `settings` into `bytes`; `false` when a field holds a
             /// variant the build has no value for.
             fn encode(&self, settings: &Settings, bytes: &mut [u8], enums: &Enums) -> bool {
-                true $(&& settings.$field.encode(&mut bytes[self.$field..self.$field + <$ty as Value>::SIZE], enums))*
+                let fishing = match self.fishing_difficulty {
+                    Some(at) => settings.fishing_difficulty.encode(&mut bytes[at..at + 1], enums),
+                    None => settings.fishing_difficulty == GenericDifficulty::Unavailable,
+                };
+                fishing $(&& settings.$field.encode(&mut bytes[self.$field..self.$field + <$ty as Value>::SIZE], enums))*
             }
         }
 
         /// Each field's name with the id of the game's field it is.
         #[cfg(test)]
-        const FIELD_IDS: &[(&str, &str)] = &[$((stringify!($field), $id)),*];
+        const FIELD_IDS: &[(&str, &str)] = &[
+            $((stringify!($field), $id),)*
+            ("fishing_difficulty", ids::GAME_SETTINGS_FISHING_DIFFICULTY),
+        ];
 
         impl Settings {
             fn factors(&self) -> impl Iterator<Item = f32> {
@@ -388,8 +443,6 @@ settings! {
     enable_glider_turbulences: bool = ids::GAME_SETTINGS_ENABLE_GLIDER_TURBULENCES,
     /// How often rain and storms come.
     weather_frequency: WeatherFrequency = ids::GAME_SETTINGS_WEATHER_FREQUENCY,
-    /// How hard fishing is.
-    fishing_difficulty: GenericDifficulty = ids::GAME_SETTINGS_FISHING_DIFFICULTY,
     /// Damage to terrain and resources when mining.
     mining_damage_factor: f32 = ids::GAME_SETTINGS_MINING_DAMAGE_FACTOR,
     /// How fast plants grow.
@@ -519,7 +572,8 @@ impl GameSettings {
     /// # Errors
     ///
     /// [`WorldError::BadArgs`] for a negative or not finite factor or a day
-    /// or night length of zero, [`WorldError::WrongThread`] off the game
+    /// or night length of zero, or a change to an unavailable setting;
+    /// [`WorldError::WrongThread`] off the game
     /// thread and [`WorldError::Unavailable`] while no world runs.
     ///
     /// # Examples

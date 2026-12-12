@@ -10,8 +10,9 @@
 //! part, which is there to read about a second later. Every read can pull
 //! a part of the world into memory, so a mod reads where it needs to, never
 //! the whole world.
-//! A read past the world's edge, or above the 1,024 metres the loader
-//! takes, fails with [`WorldError::OutsideWorld`].
+//! A read past the world's edge or its qualified height fails with
+//! [`WorldError::OutsideWorld`]. The loader matches the solid world's archive
+//! dimensions to the live grid, falling back to 1,024 metres when it cannot.
 //!
 //! Every read belongs on the server's game thread at a quiet moment, as the
 //! world's writes do: from a game event, a
@@ -638,8 +639,8 @@ impl Voxels {
     /// [`WorldError::Unavailable`] before a world runs or on
     /// a game build without the read; [`WorldError::WrongThread`] off the
     /// game thread or inside a step; [`WorldError::OutsideWorld`] for a box
-    /// past the world's edge or above the height the loader takes, 1,024
-    /// metres.
+    /// past the world's edge or its qualified height (1,024 metres when
+    /// the archive does not give a unique match).
     ///
     /// # Examples
     ///
