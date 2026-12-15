@@ -567,7 +567,7 @@ impl Transaction {
     /// names), or more than the
     /// loader's cap of changes or bricks; [`WorldError::Busy`] for a full
     /// queue, which a later step may take; [`WorldError::OutsideWorld`] for a change past the world's edge or
-    /// above 1,024 metres, once the loader has met the world (before, the
+    /// its qualified height, once the loader has met the world (before, the
     /// transaction fails with it instead); [`WorldError::Unavailable`] while no
     /// world runs or on a build without the edits or the undo. A player's
     /// rights ([`World::transaction_for`]) are checked at the first step,

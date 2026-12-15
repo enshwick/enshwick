@@ -390,7 +390,7 @@ impl Terrain {
     ///
     /// [`WorldError::BadArgs`] for a radius outside 0 to [`MAX_RADIUS`] or a
     /// position below 0 on any axis, [`WorldError::OutsideWorld`] for an
-    /// edit reaching past the world's edge or above 1,024 metres,
+    /// edit reaching past the world's edge or its qualified height,
     /// [`WorldError::NotLoaded`] while part of what it can reach is not
     /// loaded yet (it writes nothing, and starts loading it: try again in a
     /// second or so),

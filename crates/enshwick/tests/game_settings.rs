@@ -32,6 +32,29 @@ mod tests {
         "#
     );
 
+    fn check_legacy_fishing(
+        settings: &GameSettings,
+        difficulty: enshwick::game_settings::GenericDifficulty,
+    ) {
+        assert_eq!(
+            difficulty,
+            enshwick::game_settings::GenericDifficulty::Normal
+        );
+        settings
+            .change(|s| s.fishing_difficulty = enshwick::game_settings::GenericDifficulty::Hard)
+            .unwrap();
+        assert_eq!(
+            settings.read().unwrap().settings.fishing_difficulty,
+            enshwick::game_settings::GenericDifficulty::Hard
+        );
+        assert_eq!(
+            settings
+                .change(|s| s.fishing_difficulty =
+                    enshwick::game_settings::GenericDifficulty::Unavailable),
+            Err(WorldError::BadArgs)
+        );
+    }
+
     #[test]
     fn settings_read_typed_and_change_in_place() {
         let loader = enshwick::test::FakeHost::new().game_settings().install();
@@ -63,6 +86,7 @@ mod tests {
         assert_eq!(preset, GameSettingsPreset::Default);
         assert!(now.enable_durability);
         assert_eq!(now.weather_frequency, WeatherFrequency::Normal);
+        check_legacy_fishing(settings, now.fishing_difficulty);
         assert_eq!(now.day_time_duration, Duration::from_mins(30));
         assert_eq!(now.flame_level_fog_removal, 11);
         assert!((now.perk_upgrade_recycling_factor - 0.5).abs() < f32::EPSILON);
@@ -135,5 +159,70 @@ mod tests {
             "a size with no data"
         );
         assert_eq!(forget(core::ptr::null(), 0), Status::OK);
+    }
+}
+
+#[cfg(test)]
+mod without_fishing {
+    use enshwick::abi::Status;
+    use enshwick::game_settings::{GameSettings, GenericDifficulty};
+    use enshwick::{Load, Mod, Off, WorldError};
+    use std::sync::OnceLock;
+
+    static SETTINGS: OnceLock<GameSettings> = OnceLock::new();
+    struct Tuning;
+    impl Mod for Tuning {
+        fn init(load: &mut Load<'_>) -> Result<Self, Off> {
+            let _first = SETTINGS.set(load.game_settings()?);
+            Ok(Self)
+        }
+    }
+
+    enshwick::test::declare_mod!(
+        Tuning,
+        r#"
+        id = "you.tuning-no-fishing"
+        side = "server"
+    "#
+    );
+
+    #[test]
+    fn removed_fishing_does_not_disable_settings_or_write_padding() {
+        let loader = enshwick::test::FakeHost::new()
+            .game_settings_without_fishing()
+            .install();
+        // SAFETY: the functions are the exports of this module's test mod.
+        let status =
+            unsafe { loader.start(enshwick_mod_query, enshwick_mod_init, enshwick_mod_ready) };
+        assert_eq!(status, Status::OK);
+        let settings = SETTINGS.get().unwrap();
+        loader.set_default_game_settings();
+        let (mut bytes, preset) = loader.game_settings().unwrap();
+        bytes[0x2f] = 0xa7; // unused byte on the current server, not a setting
+        loader.set_game_settings(bytes, preset);
+        assert_eq!(
+            settings.read().unwrap().settings.fishing_difficulty,
+            GenericDifficulty::Unavailable
+        );
+        settings.change(|s| s.enemy_damage_factor = 2.5).unwrap();
+        settings.keep(|s| s.boss_health_factor = 3.0).unwrap();
+        assert_eq!(loader.game_settings().unwrap().0[0x2f], 0xa7);
+        assert!(
+            loader
+                .kept_game_settings()
+                .get(0x2f)
+                .is_none_or(Option::is_none)
+        );
+        let before = loader.game_settings().unwrap();
+        assert_eq!(
+            settings.change(|s| s.fishing_difficulty = GenericDifficulty::Normal),
+            Err(WorldError::BadArgs)
+        );
+        assert_eq!(
+            settings.keep(|s| s.fishing_difficulty = GenericDifficulty::Other(0)),
+            Err(WorldError::BadArgs)
+        );
+        assert_eq!(loader.game_settings().unwrap(), before);
+        settings.forget_kept().unwrap();
     }
 }

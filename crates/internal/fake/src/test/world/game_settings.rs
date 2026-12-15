@@ -299,7 +299,31 @@ impl FakeHost {
     /// ```
     #[must_use]
     pub fn game_settings(self) -> Self {
-        let offsets = FIELDS.map(|(id, at, _)| (id, u64::from(at)));
+        self.game_settings_profile(true)
+    }
+
+    /// The settings layout of a build whose fishing difficulty moved to
+    /// the player's accessibility settings. All other fields stay the same.
+    ///
+    /// # Examples
+    ///
+    /// let the fake use the server settings of the newer build:
+    /// ```
+    /// let loader = enshwick::test::FakeHost::new()
+    ///     .game_settings_without_fishing().install();
+    /// loader.set_default_game_settings();
+    /// ```
+    #[must_use]
+    pub fn game_settings_without_fishing(self) -> Self {
+        self.game_settings_profile(false)
+    }
+
+    fn game_settings_profile(self, fishing: bool) -> Self {
+        let offsets: Vec<_> = FIELDS
+            .into_iter()
+            .filter(|(id, _, _)| fishing || *id != ids::GAME_SETTINGS_FISHING_DIFFICULTY)
+            .map(|(id, at, _)| (id, u64::from(at)))
+            .collect();
         let values = ENUM_VALUES.map(|(id, value)| (id, u64::from(value)));
         self.preset(&[], &[(ids::GAME_SETTINGS, u32::from(SIZE))], &offsets)
             .preset(&[], &[], &values)
