@@ -177,7 +177,7 @@ Each call fails with a [`WorldError`](world.md#writing-components):
 | Error | When |
 | --- | --- |
 | `BadArgs` | a radius, height, position or material is out of range |
-| `OutsideWorld` | the edit reaches past the world's edge or above 1,024 metres |
+| `OutsideWorld` | the edit reaches past the world's edge or its qualified height |
 | `NotLoaded` | part of what the edit can reach is not loaded |
 | `WrongThread` | the call runs off the game thread |
 | `Missing` | no world runs |
@@ -601,11 +601,13 @@ The server holds only some parts of the world in memory. A read of a box
 that is not wholly loaded fails with `NotLoaded` and starts loading it.
 About a second later the same read returns the real ground. Every read can
 pull an area into memory, so a mod reads where it needs to and never
-sweeps the world. A box past the world's edge, or above 1,024 metres,
-fails with `OutsideWorld`. The game itself reads such voxels as air, which
-a mod could not tell from real air. The edge is the game's own, read from
-the running world. The height is the loader's, above every place the game
-builds, since the game keeps none. An empty box,
+sweeps the world. A box past the world's edge or its qualified height
+fails with `OutsideWorld`. The edge is read from the running grid. The
+height comes from the solid world's archive dimensions only when a single
+zero-origin root matches that grid horizontally, with an additional
+4,096-metre safety ceiling. If the root cannot be identified safely, the
+historical limit of 1,024 metres stays. These bounds do not guarantee that
+a location is buildable. An empty box,
 one larger than `READ_MAX` or one past 2³⁰ voxels on an axis is `BadArgs`.
 A read costs one lock and one copy for each 4-metre brick it touches.
 Reads, like edits, need a quiet moment: inside a step, from a filter or a

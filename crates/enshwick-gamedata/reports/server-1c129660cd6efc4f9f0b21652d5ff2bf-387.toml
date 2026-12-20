@@ -2,12 +2,57 @@
 # `sealed` ties it to the code that finds it, so a report edited by hand or
 # left behind by that code fails `cargo xtask check`.
 
-sealed = "2e18c47c4b61ef7066af11f365595debb2e31bff097169c078b70b92a5a321e0"
+sealed = "0c54d32d62a6c56101608940abdb39c35856aad9383126af96a8ca8aad0b4e6d"
 build = "server, game 1269579, executable 1c129660cd6efc4f9f0b21652d5ff2bf/387"
 side = "server"
 game_version = 1269579
 checked = "2026-11-14"
-entries = 600
-routed = 588
-missing = []
+entries = 565
+routed = 553
+missing = ["access.object_id", "access.object_kind", "bases.cursor", "bases.cursor_balancing", "bases.item_altar", "bases.max_altars_reached", "building.corner_size", "building.cursor_no_permission", "building.no_build_test", "building.seam_check", "building.zone_entry_ignored", "building.zone_entry_size", "building.zone_list_count", "building.zone_list_entries", "ecs.component_read", "inventory.copy_100.view", "inventory.copy_150.view", "inventory.copy_a8.view", "inventory.copy_empty_state.view", "inventory.copy_equipment.view", "inventory.copy_setup.view", "inventory.copy_slot_hints.view", "inventory.copy_slots.view", "inventory.desc_size", "inventory.move_all", "inventory.move_amount", "inventory.txn_new", "npc.lookup_cursor", "survivors.cursor_return_a", "survivors.cursor_return_b", "weather.entry_data", "weather.page_count", "weather.page_mask", "weather.page_shift", "weather.pages"]
 unread = ["attribute.experience_needed_slot", "attribute.fuel_max_slot", "attribute.health_adder_slot", "attribute.health_max_slot", "attribute.mana_adder_slot", "attribute.mana_max_slot", "attribute.shroud_max_slot", "attribute.stamina_adder_slot", "attribute.stamina_max_slot"]
+
+[[feature]]
+name = "altars"
+state = "partly"
+missing = ["building.corner_size", "building.seam_check", "building.zone_entry_ignored", "building.zone_entry_size", "building.zone_list_count", "building.zone_list_entries"]
+
+[[feature]]
+name = "bases"
+state = "partly"
+missing = ["bases.cursor", "bases.cursor_balancing", "bases.item_altar", "bases.max_altars_reached"]
+
+[[feature]]
+name = "ecs"
+state = "partly"
+missing = ["ecs.component_read"]
+
+[[feature]]
+name = "interactions"
+state = "partly"
+missing = ["access.object_id", "access.object_kind"]
+
+[[feature]]
+name = "inventory"
+state = "partly"
+missing = ["inventory.copy_100.view", "inventory.copy_150.view", "inventory.copy_a8.view", "inventory.copy_empty_state.view", "inventory.copy_equipment.view", "inventory.copy_setup.view", "inventory.copy_slot_hints.view", "inventory.copy_slots.view", "inventory.desc_size", "inventory.move_all", "inventory.move_amount", "inventory.txn_new"]
+
+[[feature]]
+name = "rights"
+state = "partly"
+missing = ["building.no_build_test", "building.zone_entry_ignored", "building.zone_entry_size", "building.zone_list_count", "building.zone_list_entries"]
+
+[[feature]]
+name = "survivors"
+state = "partly"
+missing = ["npc.lookup_cursor", "survivors.cursor_return_a", "survivors.cursor_return_b"]
+
+[[feature]]
+name = "vetoes"
+state = "partly"
+missing = ["building.cursor_no_permission"]
+
+[[feature]]
+name = "weather"
+state = "partly"
+missing = ["weather.entry_data", "weather.page_count", "weather.page_mask", "weather.page_shift", "weather.pages"]

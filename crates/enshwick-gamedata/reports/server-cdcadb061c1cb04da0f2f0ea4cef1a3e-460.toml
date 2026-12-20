@@ -1,0 +1,13 @@
+# What the loader finds on this game build; `cargo xtask compat refresh` writes it.
+# `sealed` ties it to the code that finds it, so a report edited by hand or
+# left behind by that code fails `cargo xtask check`.
+
+sealed = "8b79ecfdfb6090c6d30af13da81a07dc7521d05d39190476542b976996603685"
+build = "server, Steam build 27235125, game 1321983, executable cdcadb061c1cb04da0f2f0ea4cef1a3e/460"
+side = "server"
+steam_build = 27235125
+game_version = 1321983
+checked = "2026-12-12"
+entries = 609
+routed = 588
+missing = []

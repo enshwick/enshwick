@@ -11,8 +11,10 @@
 //! editor's lock for each column and a step may hold it, and decodes each
 //! word for the mod, so the word's layout stays in the loader. A column
 //! past the editor's column grid reads as air with no error, so the loader
-//! refuses a box that leaves the grid, or rises above [`HEIGHT`], itself.
+//! refuses a box that leaves the grid or its qualified height itself.
 
+#[cfg(windows)]
+mod bounds;
 pub(crate) mod changes;
 
 use enshwick_core::abi::Voxel;
@@ -109,14 +111,37 @@ impl ReadBox {
     }
 }
 
-/// The height of the world a box may reach, in voxels: 1,024 metres.
-/// The game keeps no height: each column holds as many bricks as its
-/// ground reaches and reads as air above (server 399, client 426). The
-/// cap is Enshwick's, above every place the game builds.
+/// The historical fallback height: 1,024 metres, for an archive without
+/// a uniquely identifiable solid world matching the live horizontal grid.
 pub(crate) const HEIGHT: u32 = 2048;
 
+/// Additional conservative ceiling for archive-derived heights, not a
+/// claim about the game's buildable height. Kiln's grid uses this ceiling
+/// too. A larger or malformed resource does not lift the old guard.
+#[cfg(windows)]
+const MAX_WORLD_HEIGHT: u32 = 8192;
+
+#[cfg(windows)]
+static ROOTS: std::sync::OnceLock<Option<Vec<[u32; 3]>>> = std::sync::OnceLock::new();
+
+/// Resolve archive roots before the game's code starts, so reads and
+/// edits do not unpack resources on the game thread.
+#[cfg(windows)]
+pub(crate) fn prepare_bounds(loader: &crate::engine::loader::Loader) {
+    ROOTS.get_or_init(|| {
+        let roots = crate::engine::archive::game()
+            .and_then(|archive| bounds::roots(archive, &loader.reflection));
+        if let Some(roots) = &roots {
+            crate::log!(INFO, "voxel bounds: {} solid zero-origin roots read; height requires a unique live grid match", roots.len());
+        } else {
+            crate::log!(WARN, "voxel bounds: archive roots unreadable; keeping the historical height");
+        }
+        roots
+    });
+}
+
 /// The voxels of the world on each axis, x, y and z: the game's own edge
-/// across, the loader's [`HEIGHT`] up.
+/// across, a qualified archive height (or the historical fallback) up.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct WorldExtent([u32; 3]);
 
@@ -136,6 +161,20 @@ impl WorldExtent {
         let x = across(width, (packed >> 3) & 0x1fff_ffff)?;
         let z = across(depth, packed >> 35)?;
         Some(Self([x, HEIGHT, z]))
+    }
+
+    /// Apply only the unique solid root matching this live grid.
+    #[cfg(windows)]
+    fn with_roots(mut self, roots: &[[u32; 3]]) -> Self {
+        if let Some(y) = bounds::height(
+            roots,
+            self.0[0],
+            self.0[2],
+            MAX_WORLD_HEIGHT.min(Voxel::END),
+        ) {
+            self.0[1] = y;
+        }
+        self
     }
 
     /// Whether the box of `size` from `min` lies wholly inside.
@@ -291,7 +330,9 @@ pub(crate) fn extent(loader: &crate::engine::loader::Loader) -> Result<WorldExte
     // game thread; the table's `voxel.grid_depth` places the finest grid's
     // pages along z at `finest.depth`.
     let depth: u32 = unsafe { read(editor, finest.depth) };
-    WorldExtent::from_grid(packed, width, depth).ok_or(VoxelError::NoEditor)
+    let extent = WorldExtent::from_grid(packed, width, depth).ok_or(VoxelError::NoEditor)?;
+    let roots = ROOTS.get().and_then(Option::as_deref).unwrap_or_default();
+    Ok(extent.with_roots(roots))
 }
 
 /// The pages a finest column grid may hold for the page events to scan it:
@@ -505,6 +546,22 @@ mod tests {
         let (packed, width, depth) = SAVE_GRID;
         let extent = WorldExtent::from_grid(packed, width, depth).unwrap();
         assert_eq!(extent, WorldExtent([20_480, HEIGHT, 20_480]));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn qualified_height_changes_only_y_and_keeps_the_fallback() {
+        let (packed, width, depth) = SAVE_GRID;
+        let old = WorldExtent::from_grid(packed, width, depth).unwrap();
+        let current = [10_240, 2_508, 10_240];
+        let raised = old.with_roots(&[current]);
+        assert_eq!(raised, WorldExtent([20_480, 5_016, 20_480]));
+        assert!(raised.holds([16_545, 2_063, 9_500], [1; 3]));
+        assert!(!raised.holds([0, 5_016, 0], [1; 3]));
+        assert!(!raised.holds([20_480, 0, 0], [1; 3]));
+        assert_eq!(old.with_roots(&[]), old);
+        assert_eq!(old.with_roots(&[current, current]), old);
+        assert_eq!(old.with_roots(&[[10_240, 4_097, 10_240]]), old);
     }
 
     /// Pages of `x` by `z` bricks, packed as the finest grid holds them.
