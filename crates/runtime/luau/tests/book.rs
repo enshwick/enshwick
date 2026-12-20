@@ -208,7 +208,7 @@ mod tests {
         let blocks = lay_out(&dir);
         // A known error, so a luau-lsp that checked nothing fails the test.
         let canary = dir.join("canary.luau");
-        std::fs::write(&canary, "local wrong: number = \"canary\"\n").unwrap();
+        std::fs::write(&canary, "--!strict\nlocal wrong: number = \"canary\"\n").unwrap();
         let out = Command::new(tool)
             .arg("analyze")
             .arg("--formatter=plain")
