@@ -523,7 +523,7 @@ unsafe fn register_unwind(base: *mut u8, table: *const RuntimeFunction, count: u
             base.addr() as u64,
         )
     };
-    if !added {
+    if added == 0 {
         crate::log!(WARN, "timed hook calls have no unwind data");
     }
 }
