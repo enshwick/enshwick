@@ -193,7 +193,7 @@ fn with_unwinds<const N: usize>(codes: [&[u8]; N], info: [u8; 8]) -> [usize; N] 
             page as u64,
         )
     };
-    assert!(added);
+    assert_ne!(added, 0);
     core::array::from_fn(|at| page + at * SLOT)
 }
 
