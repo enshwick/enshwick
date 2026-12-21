@@ -23,7 +23,8 @@ jobs:
     # A fresh machine: what ships is built and published without the
     # caches that branch builds write to.
     runs-on: ubuntu-26.04
-    timeout-minutes: 60
+    # A first publish of 13 new crates waits about 80 minutes on crates.io.
+    timeout-minutes: 150
     permissions:
       contents: read
       # crates.io trusted publishing.
@@ -67,17 +68,39 @@ jobs:
             echo "cargo metadata names no crate to publish" >&2
             exit 1
           fi
-          selected=()
-          while read -r package version; do
-            if curl -fsS "https://index.crates.io/$(index_path "$package")" 2>/dev/null |
-              grep -qF "\"vers\":\"$version\""; then
-              echo "$package $version is on crates.io already"
-              continue
+          # The members whose version crates.io does not have, as -p options.
+          pending() {
+            selected=()
+            while read -r package version; do
+              if curl -fsS "https://index.crates.io/$(index_path "$package")" 2>/dev/null |
+                grep -qF "\"vers\":\"$version\""; then
+                echo "$package $version is on crates.io already"
+                continue
+              fi
+              selected+=(-p "$package")
+            done <<< "$members"
+          }
+          # crates.io takes five new crates at once, then one every ten
+          # minutes, and answers 429 to the next. What a refused run left
+          # out goes again after the wait, unverified, since the first
+          # attempt verified this commit's packages.
+          verify=()
+          for attempt in $(seq 1 15); do
+            pending
+            if [ ${#selected[@]} -eq 0 ]; then
+              echo "Every crate is on crates.io already"
+              exit 0
             fi
-            selected+=(-p "$package")
-          done <<< "$members"
-          if [ ${#selected[@]} -eq 0 ]; then
-            echo "Every crate is on crates.io already"
-            exit 0
-          fi
-          cargo publish --locked "${selected[@]}"
+            # The runner's bash has pipefail: the pipe fails when cargo does.
+            if cargo publish --locked "${verify[@]}" "${selected[@]}" 2>&1 | tee "$RUNNER_TEMP/publish.log"; then
+              exit 0
+            fi
+            if ! grep -qF "too many new crates" "$RUNNER_TEMP/publish.log"; then
+              exit 1
+            fi
+            echo "crates.io limits new crates; attempt $attempt waits ten minutes"
+            verify=(--no-verify)
+            sleep 600
+          done
+          echo "crates.io still refuses new crates after 15 attempts" >&2
+          exit 1
