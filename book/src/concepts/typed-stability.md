@@ -57,6 +57,5 @@ size other than by added fields. The other is a rename the table cannot
 decide. A release of the API crate then carries the
 new items.
 
-Before 1.0 the items follow the newest build and may change between
-releases. From 1.0 a removed field keeps its item, and the item turns off on
-the builds that lack it.
+A removed field keeps its item, and the item turns off on the builds that
+lack it.
