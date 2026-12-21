@@ -238,15 +238,6 @@ shape = ["call {ecs.component_read_raw}", "mov rax,rbx"]
 
 [[route]]
 id = "access.object_id"
-sides = ["client"]
-in = "access.dismantle_method"
-shape = ["mov rax,[rdx+*]", "test rax,rax"]
-take = "value"
-range = [8, 32]
-
-[[route]]
-id = "access.object_id"
-sides = ["server"]
 in = "access.dismantle_method"
 shape = ["cmp qword [rdx+*],0x0", "mov rbx,r8"]
 take = "value"
@@ -259,26 +250,10 @@ shape = ["lea rcx,[rsp+0x38]", "mov r9d,ebx", "mov r8,r12", "call {~cs1:inventor
 
 [[route]]
 id = "access.object_kind"
-sides = ["client"]
-in = "access.dismantle_method"
-shape = ["cmp [rdx+*],al", "je ?", "test r9l,?"]
-take = "value"
-range = [12, 48]
-
-[[route]]
-id = "access.object_kind"
-sides = ["server"]
 in = "access.dismantle_method"
 shape = ["cmp byte [rdx+*],0x0", "je ?", "test r9l,?"]
 take = "value"
 range = [12, 48]
-
-[[route]]
-id = "~cs:building.corner_size"
-sides = ["client"]
-in = "bases.cursor"
-shape = ["mov rcx,[rsi+0x190]", "call *"]
-take = "address"
 
 [[route]]
 id = "access.offer_out_tail"
@@ -289,7 +264,6 @@ range = [8, 32]
 
 [[route]]
 id = "~cs:building.corner_size"
-sides = ["server"]
 callees = ["bases.cursor"]
 shape = ["lea rdx,[rbp+?]", "add rcx,rbx"]
 
@@ -363,15 +337,6 @@ range = [58, 232]
 
 [[route]]
 id = "bases.item_altar"
-sides = ["client"]
-in = "bases.cursor"
-shape = ["cmp byte [rdi+*],0x0", "movzx ebx,[rbp+0x1a0]"]
-take = "value"
-range = [33, 134]
-
-[[route]]
-id = "bases.item_altar"
-sides = ["server"]
 in = "bases.cursor"
 shape = ["cmp byte [r13+*],0x0", "movzx ebx,[rbp+?]", "je ?"]
 take = "value"
@@ -386,15 +351,6 @@ range = [8, 32]
 
 [[route]]
 id = "bases.max_altars_reached"
-sides = ["client"]
-in = "bases.cursor"
-shape = ["or dword [r15],*", "cmp byte [rdi+0x44],0x0"]
-take = "value"
-range = [32, 128]
-
-[[route]]
-id = "bases.max_altars_reached"
-sides = ["server"]
 in = "bases.cursor"
 shape = ["call {building.max_altars}", "mov rcx,[rsi+?]", "cmp eax,[rcx+?]", "ja ?", "or dword [rdi],*"]
 take = "value"
@@ -436,7 +392,7 @@ range = [152, 0x260]
 id = "access.transfer_source"
 sides = ["client"]
 in = "access.transfer"
-shape = ["xor eax,eax", "mov ebx,[rsi+*]"]
+shape = ["mov ebx,[rsi+*]", "test ebx,ebx"]
 take = "value"
 range = [6, 24]
 
@@ -539,15 +495,6 @@ range = [162, 0x288]
 
 [[route]]
 id = "building.cursor_no_permission"
-sides = ["client"]
-in = "bases.cursor"
-shape = ["or dword [r15],*", "cmp byte [rdi+0x54],0x0", "jne ?b", "mov rcx,[rdi+0x60]"]
-take = "value"
-range = [0x2000, 0x8000]
-
-[[route]]
-id = "building.cursor_no_permission"
-sides = ["server"]
 in = "bases.cursor"
 shape = ["or dword [rdi],*", "cmp byte [r13+0x64],0x0", "jne ?b", "mov rdx,[r13+0x70]"]
 take = "value"
@@ -561,20 +508,11 @@ take = "value"
 range = [0x1000, 0x4000]
 
 [[route]]
-id = "building.seam_check"
-sides = ["client"]
-in = "bases.cursor"
-shape = ["mov rcx,[rsi+0x190]", "call *"]
-take = "address"
-check = ["mov [rsp+0x8],rbx", "mov [rsp+0x10],rbp"]
-
-[[route]]
 id = "actor_instrument_song_playing"
 system = "actor_instrument_song_playing"
 
 [[route]]
 id = "building.seam_check"
-sides = ["server"]
 callees = ["bases.cursor"]
 shape = ["lea rdx,[rbp+?]", "add rcx,rbx"]
 check = ["mov [rsp+0x8],rbx", "mov [rsp+0x10],rbp"]
@@ -1101,13 +1039,6 @@ check = ["xor r10d,r10d", "lea rdx,[rcx+0x30]", "mov [rcx],r10"]
 
 [[route]]
 id = "bases.cursor"
-sides = ["client"]
-calls = ["building.in_building_area", "npc.lookup_cursor"]
-check = ["mov rax,rsp", "mov [rax+0x20],r9", "mov [rax+0x18],r8"]
-
-[[route]]
-id = "bases.cursor"
-sides = ["server"]
 calls = ["balancing.zone_size", "building.in_building_area"]
 check = ["mov rax,rsp", "push rbp", "push rsi", "push rdi", "push r12", "push r13"]
 
@@ -1961,15 +1892,6 @@ range = [16, 64]
 
 [[route]]
 id = "chat.post"
-sides = ["client"]
-system = "player_control_not_predicted"
-shape = ["mov [rbp+?],r15", "call *"]
-take = "address"
-check = ["push rbp", "push rsi", "push r12", "push r13", "push r15"]
-
-[[route]]
-id = "chat.post"
-sides = ["server"]
 in = "server.player_remove"
 shape = [
   "call *",
@@ -3077,15 +2999,6 @@ system = "interaction_attempt"
 
 [[route]]
 id = "inventory.actions_row"
-sides = ["client"]
-system = "inventory_actions"
-shape = ["movss xmm7,[rip+?]", "nop [rax+rax*1]"]
-take = "end"
-check = ["mov r12,[rbp-0x50]", "lea rdx,[rbp+?]"]
-
-[[route]]
-id = "inventory.actions_row"
-sides = ["server"]
 system = "inventory_actions"
 shape = ["mov r12,[rbp-0x50]", "lea rdx,[rbp+?]", "mov rbx,[rbp+?]", "mov rcx,r13"]
 check = ["mov r12,[rbp-0x50]", "lea rdx,[rbp+?]"]
@@ -3110,10 +3023,9 @@ range = [64, 0x100]
 id = "inventory.copy_100.view"
 sides = ["client"]
 in = "access.transfer"
-after = ["mov ebx,[rsi+0x10]", "xor eax,eax", "mov [rbp+0x30],rax"]
-shape = ["mov rax,[r15+*]", "mov ?m,rax"]
-nth = 9
-of = 13
+shape = ["mov rax,[r15+*]", "... 2", "mov [rbp-0x30],rax"]
+nth = 1
+of = 3
 take = "value"
 range = [128, 0x200]
 
@@ -3139,10 +3051,9 @@ range = [68, 0x110]
 id = "inventory.copy_150.view"
 sides = ["client"]
 in = "access.transfer"
-after = ["mov ebx,[rsi+0x10]", "xor eax,eax", "mov [rbp+0x30],rax"]
-shape = ["mov rax,[r15+*]", "mov ?m,rax"]
-nth = 10
-of = 13
+shape = ["mov rax,[r15+*]", "... 2", "mov [rbp-0x28],rax"]
+nth = 1
+of = 3
 take = "value"
 range = [168, 0x2a0]
 
@@ -3195,7 +3106,9 @@ range = [12, 48]
 id = "inventory.copy_a8.view"
 sides = ["client"]
 in = "access.transfer"
-shape = ["lea ecx,[rbx-?]", "mov rax,[r15+*]"]
+shape = ["mov rax,[r15+*]", "... 2", "mov [rsp+0x68],rax"]
+nth = 1
+of = 4
 take = "value"
 range = [84, 0x150]
 
@@ -3230,24 +3143,6 @@ range = [44, 176]
 
 [[route]]
 id = "inventory.copy_empty_state.view"
-sides = ["client"]
-in = "access.transfer"
-shape = [
-  "mov rax,[r15+*]",
-  "mov [rsp+?],rcx",
-  "mov [rbp-?],rcx",
-  "lea rcx,[rbp+?]",
-  "mov [rbp-?],rax",
-  "mov [rsp+?],?",
-  "mov [rsp+?],r12",
-  "call {inventory.txn_new}",
-]
-take = "value"
-range = [172, 0x2b0]
-
-[[route]]
-id = "inventory.copy_empty_state.view"
-sides = ["server"]
 in = "access.transfer"
 after = ["mov rax,[r15+?]", "lea ecx,[rbx-?]", "mov [rsp+0x78],rax"]
 shape = ["mov rax,[r15+*]", "mov [rbp-0x58],rax"]
@@ -3267,16 +3162,9 @@ range = [32, 128]
 id = "inventory.copy_equipment.view"
 sides = ["client"]
 in = "access.transfer"
-shape = [
-  "mov [rsp+0x68],rax",
-  "mov rax,[r15+0x160]",
-  "mov [rsp+0x78],rax",
-  "mov rax,[r15+0x148]",
-  "mov [rbp-0x80],rax",
-  "mov rax,[r15+0x190]",
-  "mov [rbp-0x78],rax",
-  "mov rax,[r15+*]",
-]
+shape = ["mov rax,[r15+*]", "... 2", "mov [rbp-0x70],rax"]
+nth = 1
+of = 4
 take = "value"
 range = [180, 0x2d0]
 
@@ -3293,20 +3181,6 @@ range = [180, 720]
 
 [[route]]
 id = "inventory.copy_full_events.desc"
-sides = ["client"]
-in = "inventory.txn_init"
-shape = [
-  "mov [rcx+?],eax",
-  "mov rax,[rdx+?]",
-  "mov [rcx+?],rax",
-  "mov rax,[rdx+*]",
-]
-take = "value"
-range = [84, 0x150]
-
-[[route]]
-id = "inventory.copy_full_events.desc"
-sides = ["server"]
 in = "inventory.txn_init"
 shape = ["mov rax,[rdx+*]", "mov [rcx+0xc0],rax", "mov rax,[rdx+?]", "mov [rcx+0xc8],rax"]
 take = "value"
@@ -3366,15 +3240,6 @@ range = [188, 0x2f0]
 
 [[route]]
 id = "inventory.copy_pickup_events.desc"
-sides = ["client"]
-in = "inventory.txn_init"
-shape = ["mov [rcx+?],eax", "mov rax,[rdx+*]"]
-take = "value"
-range = [80, 0x140]
-
-[[route]]
-id = "inventory.copy_pickup_events.desc"
-sides = ["server"]
 in = "inventory.txn_init"
 shape = ["mov rax,[rdx+*]", "mov [rcx+0xb8],rax", "mov rax,[rdx+?]", "mov [rcx+0xc0],rax"]
 take = "value"
@@ -3412,12 +3277,9 @@ range = [20, 80]
 id = "inventory.copy_setup.view"
 sides = ["client"]
 in = "access.transfer"
-shape = [
-  "lea ecx,[rbx-?]",
-  "mov rax,[r15+?]",
-  "mov [rsp+?],rax",
-  "mov rax,[r15+*]",
-]
+shape = ["mov rax,[r15+*]", "... 2", "mov [rsp+0x78],rax"]
+nth = 1
+of = 3
 take = "value"
 range = [176, 0x2c0]
 
@@ -3440,16 +3302,9 @@ range = [28, 112]
 id = "inventory.copy_slot_hints.view"
 sides = ["client"]
 in = "access.transfer"
-shape = [
-  "lea ecx,[rbx-?]",
-  "mov rax,[r15+?]",
-  "mov [rsp+?],rax",
-  "mov rax,[r15+?]",
-  "mov [rsp+?],rax",
-  "mov rax,[r15+?]",
-  "mov [rbp-?],rax",
-  "mov rax,[r15+*]",
-]
+shape = ["mov rax,[r15+*]", "... 2", "mov [rbp-0x78],rax"]
+nth = 1
+of = 4
 take = "value"
 range = [200, 0x320]
 
@@ -3481,14 +3336,9 @@ range = [24, 96]
 id = "inventory.copy_slots.view"
 sides = ["client"]
 in = "access.transfer"
-shape = [
-  "lea ecx,[rbx-?]",
-  "mov rax,[r15+?]",
-  "mov [rsp+?],rax",
-  "mov rax,[r15+?]",
-  "mov [rsp+?],rax",
-  "mov rax,[r15+*]",
-]
+shape = ["mov rax,[r15+*]", "... 2", "mov [rbp-0x80],rax"]
+nth = 1
+of = 4
 take = "value"
 range = [164, 0x290]
 
@@ -3547,16 +3397,6 @@ range = [102, 0x198]
 
 [[route]]
 id = "inventory.desc_size"
-sides = ["client"]
-in = "inventory.desc_zero"
-shape = ["mov [rcx+*],eax", "mov rax,rcx"]
-take = "value"
-plus = 8
-range = [120, 0x1e0]
-
-[[route]]
-id = "inventory.desc_size"
-sides = ["server"]
 in = "inventory.txn_init"
 shape = [
   "movups xmm0,[rdx+*]",
@@ -3588,21 +3428,6 @@ check = ["mov [rsp+0x20],r9", "mov [rsp+0x10],rdx"]
 
 [[route]]
 id = "inventory.move_all"
-sides = ["client"]
-in = "access.transfer"
-shape = [
-  "call *",
-  "cmp [rax],?",
-  "lea rcx,[rbp+?]",
-  "jne ?",
-  "call {inventory.txn_commit}",
-]
-take = "address"
-check = ["mov [rsp+0x8],rcx", "push rbp", "push rbx", "push rsi"]
-
-[[route]]
-id = "inventory.move_all"
-sides = ["server"]
 in = "access.transfer"
 shape = ["mov [rsp+0x20],0x1", "call *", "lea rcx,[rbp+?]", "cmp [rax],r14l"]
 take = "address"
@@ -3629,15 +3454,6 @@ check = ["sub rsp,0x8", "mov r11,rcx", "test edx,edx"]
 
 [[route]]
 id = "inventory.take"
-sides = ["client"]
-system = "actor_apply_buff"
-shape = ["mov r8d,[rax]", "call *"]
-take = "address"
-check = ["mov [rsp+0x8],rbx", "mov [rsp+0x18],rsi"]
-
-[[route]]
-id = "inventory.take"
-sides = ["server"]
 callees = ["actor_apply_buff"]
 shape = ["mov [rsp+0x8],rbx", "mov [rsp+0x18],rsi"]
 check = ["mov [rsp+0x8],rbx", "mov [rsp+0x18],rsi"]
@@ -3649,15 +3465,6 @@ check = ["push rbp", "push rbx", "push r13", "lea rbp,[rsp-0x3d0]"]
 
 [[route]]
 id = "inventory.txn_drop"
-sides = ["client"]
-system = "inventory_actions"
-shape = ["call *", "movzx eax,[r14+?]"]
-take = "address"
-check = ["mov [rsp+0x8],rbx", "mov [rsp+0x10],rsi"]
-
-[[route]]
-id = "inventory.txn_drop"
-sides = ["server"]
 in = "access.transfer"
 shape = ["call {inventory.txn_rollback}", "lea rcx,[rbp+?]", "call *", "cmp [rsi+?],0x0"]
 take = "address"
@@ -3672,15 +3479,6 @@ check = ["mov byte [rcx+0x71a8],0x0", "mov rax,[rdx+0x8]"]
 
 [[route]]
 id = "inventory.txn_new"
-sides = ["client"]
-system = "player_building_blueprints"
-shape = ["call *", "xor eax,eax"]
-take = "address"
-check = ["xor edx,edx", "xor eax,eax", "mov [rcx],rdx", "mov [rcx+0x8],rdx"]
-
-[[route]]
-id = "inventory.txn_new"
-sides = ["server"]
 system = "player_building_blueprints"
 shape = ["call *", "xor eax,eax"]
 take = "address"
@@ -3688,15 +3486,6 @@ check = ["xor edx,edx", "lea rax,[rcx+?]", "mov byte [rcx+?],dl", "mov byte [rcx
 
 [[route]]
 id = "inventory.txn_rollback"
-sides = ["client"]
-in = "interaction_attempt"
-shape = ["call *", "movdqa xmm0,xmm6"]
-take = "address"
-check = ["mov r11,rsp", "push rbp", "push rsi", "push r13", "push r14"]
-
-[[route]]
-id = "inventory.txn_rollback"
-sides = ["server"]
 callees = ["interaction_attempt"]
 shape = ["mov r11,rsp", "push rbp", "push rsi", "push r13", "push r14"]
 check = ["mov r11,rsp", "push rbp", "push rsi", "push r13", "push r14"]
@@ -3711,15 +3500,6 @@ range = [0x38d8, 0xe360]
 
 [[route]]
 id = "inventory.view_actors"
-sides = ["client"]
-in = "access.transfer"
-shape = ["mov rdx,[r15+*]", "mov [rsp+?],r14"]
-take = "value"
-range = [140, 0x230]
-
-[[route]]
-id = "inventory.view_actors"
-sides = ["server"]
 in = "access.transfer"
 shape = ["mov rdx,[r15+*]", "mov r8d,ebx", "mov rcx,r12", "call {inventory.actor_flag}"]
 take = "value"
@@ -3751,15 +3531,6 @@ range = [48, 192]
 
 [[route]]
 id = "inventory.view_item_registry"
-sides = ["client"]
-in = "access.transfer"
-shape = ["xorps xmm1,xmm1", "mov rax,[r15+*]"]
-take = "value"
-range = [108, 0x1b0]
-
-[[route]]
-id = "inventory.view_item_registry"
-sides = ["server"]
 in = "access.transfer"
 shape = ["xorps xmm0,xmm0", "mov rax,[r15+*]"]
 take = "value"
@@ -3767,22 +3538,6 @@ range = [108, 432]
 
 [[route]]
 id = "inventory.view_owners"
-sides = ["client"]
-in = "access.transfer"
-shape = [
-  "mov r8,[r15+*]",
-  "lea rcx,[rsp+?]",
-  "mov rdx,[rsi+?]",
-  "mov r9,r12",
-  "call {ecs.slot_root}",
-  "cmp [rsp+?],bl",
-]
-take = "value"
-range = [188, 0x2f0]
-
-[[route]]
-id = "inventory.view_owners"
-sides = ["server"]
 in = "access.transfer"
 shape = ["mov r8,[r15+*]", "lea rcx,[rsp+?]", "mov rdx,[rsi+?]", "mov r9,r12", "call {ecs.slot_root}", "cmp byte [rax],0x0"]
 take = "value"
@@ -4379,7 +4134,7 @@ range = [4, 16]
 id = "map.list"
 sides = ["client"]
 system = "replicate_map_markers_for_ui"
-shape = ["mov rax,[rip+?]", "mov ecx,*"]
+shape = ["mov ecx,*", "... 4", "cmove rcx,r9"]
 take = "value"
 range = [0x1b7500, 0x6dd400]
 
@@ -4767,13 +4522,14 @@ callers = "item.info"
 shape = [
   "mov ecx,[rcx+?]",
   "call {item.info}",
+  "mov r13,rax",
   "test rax,rax",
   "je ?",
-  "cmp [rbx+?],?",
+  "cmp [rbx+?],esi",
   "jne ?",
-  "mov r15d,[rbx+?]",
+  "mov r12d,[rbx+?]",
 ]
-check = ["mov [rsp+0x18],rbx", "mov [rsp+0x20],rbp", "push rsi", "push rdi"]
+check = ["push rbx", "push rbp", "push rsi", "push rdi", "push r12", "push r13", "push r14"]
 
 [[route]]
 id = "resource.key_of"
@@ -5562,7 +5318,7 @@ range = [0x231f5c, 0x8c7d70]
 id = "survivors.ui_map_values"
 sides = ["client"]
 system = "ui_npc_status"
-shape = ["imul rbx,r9,?", "add rbx,[rdi+*]"]
+shape = ["mov rbx,[rdi+*]", "imul rcx,r9,?", "add rbx,rcx"]
 take = "value"
 range = [0x231f68, 0x8c7da0]
 
@@ -5570,7 +5326,7 @@ range = [0x231f68, 0x8c7da0]
 id = "survivors.ui_record_size"
 sides = ["client"]
 system = "ui_npc_status"
-shape = ["jae ?", "imul rbx,r9,*"]
+shape = ["jae ?", "... 1", "imul ?r,r9,*"]
 take = "value"
 range = [0x494, 0x1250]
 
@@ -5853,14 +5609,6 @@ id = "trigger_knowledge_on_kill"
 system = "trigger_knowledge_on_kill"
 
 [[route]]
-id = "ui.action_bound"
-sides = ["client"]
-in = "ui.action_new"
-shape = ["mov rax,?", "mov [rbx+*],r10l"]
-take = "value"
-range = [13, 54]
-
-[[route]]
 id = "ui.action_extent"
 sides = ["client"]
 in = "ui.action_new"
@@ -5868,14 +5616,6 @@ shape = ["mov [rbx+*],r10", "mov [rbx],r9l"]
 take = "value"
 plus = 8
 range = [36, 144]
-
-[[route]]
-id = "ui.action_new"
-sides = ["client"]
-in = "ui.main_entry"
-shape = ["xor edx,edx", "call *"]
-take = "address"
-check = ["push rbx", "sub rsp,0x40", "xor r10d,r10d"]
 
 [[route]]
 id = "ui.action_node"
@@ -5897,7 +5637,7 @@ check = ["push rbx", "push r15", "sub rsp,0x2c8"]
 id = "ui.button"
 sides = ["client"]
 loads = ["contentLayer"]
-check = ["mov rax,rsp", "mov [rax+0x18],rbx", "push rbp"]
+check = ["mov rax,rsp", "push rbp", "push rbx", "lea rbp,[rax-?]"]
 
 [[route]]
 id = "ui.button_align"
@@ -5927,7 +5667,7 @@ range = [4, 18]
 id = "ui.button_extent"
 sides = ["client"]
 in = "ui.button"
-shape = ["mov rdi,rdx", "movsd xmm6,[rcx+*]"]
+shape = ["movsd ?r,[rcx+*]", "lea rcx,[rsp+?]"]
 take = "value"
 plus = 8
 range = [60, 240]
@@ -5939,11 +5679,11 @@ in = "ui.button"
 shape = [
   "mov rcx,{ui.context}",
   "call ?",
-  "mov rcx,[rbp-?]",
+  "mov rcx,?m",
   "movaps xmm6,xmm0",
   "mulss xmm6,[rbx+?]",
-  "movaps xmm9,xmm0",
-  "mulss xmm9,[rbx+*]",
+  "movaps ?1,xmm0",
+  "mulss ?1,[rbx+*]",
 ]
 take = "value"
 range = [38, 152]
@@ -5955,7 +5695,7 @@ in = "ui.button"
 shape = [
   "mov rcx,{ui.context}",
   "call ?",
-  "mov rcx,[rbp-?]",
+  "mov rcx,?m",
   "movaps xmm6,xmm0",
   "mulss xmm6,[rbx+*]",
 ]
@@ -5966,7 +5706,7 @@ range = [40, 160]
 id = "ui.button_scale"
 sides = ["client"]
 in = "ui.button"
-shape = ["movaps xmm6,xmm8", "mulss xmm6,[rbx+*]"]
+shape = ["call ?", "movaps xmm6,?r", "mulss xmm6,[rbx+*]", "movss xmm0,[rax+?]"]
 take = "value"
 range = [42, 168]
 
@@ -5990,7 +5730,7 @@ range = [44, 176]
 id = "ui.column"
 sides = ["client"]
 in = "ui.slider"
-shape = ["xorps xmm9,xmm9", "call *"]
+shape = ["mov r13,rdx", "xorps ?1,?1", "call *"]
 take = "address"
 check = ["push rbx", "sub rsp,0x30", "mov rax,[rip+?]"]
 
@@ -6037,7 +5777,7 @@ range = [104, 0x1a0]
 id = "ui.dropdown"
 sides = ["client"]
 in = "~c0:ui.dropdown"
-shape = ["call *", "lea rcx,[r13+?]", "movzx esi,al", "call {ui.loca_id}"]
+shape = ["call *", "lea rcx,[r12+?]", "movzx esi,al", "call {ui.loca_id}"]
 take = "address"
 check = ["mov rax,rsp", "mov [rax+0x18],rbx", "mov [rax+0x10],rdx"]
 
@@ -6094,7 +5834,7 @@ range = [0x644, 0x1912]
 id = "ui.dropdown_init"
 sides = ["client"]
 in = "~c0:ui.dropdown"
-shape = ["call *", "mov rbx,r12", "nop [rax]"]
+shape = ["call *", "mov rbx,?r", "mov ecx,ebx"]
 take = "address"
 check = ["sub rsp,0x28", "movups xmm1,[rip+?]"]
 
@@ -6125,7 +5865,7 @@ range = [4, 16]
 id = "ui.entry_value"
 sides = ["client"]
 in = "ui.toggle"
-shape = ["nop [rax]", "cmp [rdx],r8d"]
+shape = ["mov rdx,rdi", "cmp [rdx],r8d"]
 take = "spelled"
 value = 0x0
 
@@ -6420,7 +6160,7 @@ check = ["mov [rsp+0x8],rbx", "push rdi", "sub rsp,0x20"]
 id = "ui.nav_end"
 sides = ["client"]
 in = "~caller:~c1:settings.factory_speed"
-shape = ["call *", "mov r15d,eax", "lea rcx,[rbp+?]", "call {ui.frame_close}"]
+shape = ["call *", "mov r14d,eax", "lea rcx,[rbp+?]", "call {ui.frame_close}"]
 take = "address"
 check = ["push rbx", "push rbp", "push rdi", "push r12", "push r15"]
 
@@ -6463,7 +6203,7 @@ range = [48, 192]
 id = "ui.nav_init"
 sides = ["client"]
 in = "~caller:~c6:settings.factory_speed"
-shape = ["cmova rdi,rax", "call *"]
+shape = ["cmova rbx,rax", "call *"]
 take = "address"
 check = ["mov [rsp+0x8],rbx", "mov [rsp+0x10],rsi"]
 
@@ -6475,11 +6215,11 @@ shape = [
   "call {ui.frame_close}",
   "mov r8l,?",
   "lea rdx,[rbp+?]",
-  "lea rcx,[rbp-?]",
+  "lea rcx,[rsp+?]",
   "call *",
 ]
 take = "address"
-check = ["mov [rsp+0x18],rbx", "push rbp", "push rsi", "push rdi"]
+check = ["mov [rsp+0x20],rbx", "push rbp", "push rsi", "push rdi"]
 
 [[route]]
 id = "ui.nav_input_kind"
@@ -6541,7 +6281,7 @@ range = [36, 144]
 id = "ui.node_align"
 sides = ["client"]
 in = "ui.main_entry"
-shape = ["call *", "test r15l,r15l"]
+shape = ["mov word [rbp+?],0x202", "call *", "test ?1,?1", "je ?b"]
 take = "address"
 check = ["movzx eax,[rdx]", "mov [rcx+0x6c],ax", "ret"]
 
@@ -6591,7 +6331,7 @@ shape = [
   "call *",
   "movss xmm7,[rip+?]",
   "xorps xmm6,xmm6",
-  "mov rcx,[rbp]",
+  "mov rcx,[rbp+?]",
   "movaps xmm0,xmm7",
   "unpcklps xmm0,xmm6",
   "movq rdx,xmm0",
@@ -6620,7 +6360,7 @@ check = ["mov dword [rcx+0xb8],0x2"]
 id = "ui.node_stretch"
 sides = ["client"]
 in = "ui.slider"
-shape = ["call *", "xor edx,edx"]
+shape = ["movq rdx,xmm0", "call *", "xor edx,edx"]
 take = "address"
 check = ["mov [rcx+0x90],rdx", "ret"]
 
@@ -6628,7 +6368,7 @@ check = ["mov [rcx+0x90],rdx", "ret"]
 id = "ui.node_width"
 sides = ["client"]
 in = "ui.slider"
-shape = ["call *", "xorps xmm0,xmm0"]
+shape = ["mulss xmm1,[r14+?]", "call *"]
 take = "address"
 check = ["xorps xmm0,xmm0", "mov dword [rcx+0x90],0x0"]
 
@@ -6857,7 +6597,7 @@ check = ["mov [rsp+0x10],rbx", "push rdi", "sub rsp,0x150"]
 id = "ui.scroll_input"
 sides = ["client"]
 in = "~c2:~c4:~fn:ui.nav_config_size"
-shape = ["call *", "cmp [r15+?],?", "mov edi,?", "je ?", "mov rax,{ui.context}"]
+shape = ["call *", "mov edi,?", "cmp [r14+?],r12l", "jne ?", "cmp [r14+?],r12l"]
 take = "address"
 check = ["cmp byte [rcx+0x190],0x0", "movups xmm0,[rdx]"]
 
@@ -6939,7 +6679,9 @@ check = ["cmp cl,?", "ja ?", "movzx eax,cl"]
 id = "ui.slider_init"
 sides = ["client"]
 in = "~c0:ui.dropdown"
-shape = ["movsd [rbp+0x940],xmm1", "call *", "mov rax,{ui.context}"]
+shape = ["call *", "mov rax,{ui.context}"]
+nth = 1
+of = 2
 take = "address"
 check = ["sub rsp,0x28", "movups xmm1,[rip+?]"]
 
@@ -6971,7 +6713,7 @@ range = [29, 116]
 id = "ui.slider_read_only"
 sides = ["client"]
 in = "ui.slider"
-shape = ["cmp [r14+*],?", "movss xmm10,[rip+?]"]
+shape = ["cmp [r14+*],?", "movss ?r,[rip+?]"]
 take = "value"
 range = [28, 114]
 
@@ -7183,7 +6925,7 @@ range = [0x139, 0x4e4]
 id = "ui.text_field_input"
 sides = ["client"]
 in = "~c6:~c4:~fn:ui.nav_config_size"
-shape = ["lea rdx,[rbp+?]", "lea rcx,[rbp+?]", "call *"]
+shape = ["lea rdx,[rbp+?]", "lea rcx,[rbp+?]", "call *", "cmp dword [rbp+?],0x1"]
 take = "address"
 check = ["mov [rsp+0x10],rbx", "mov [rsp+0x18],rbp"]
 
@@ -7221,14 +6963,7 @@ check = [
 id = "ui.separator"
 sides = ["client"]
 callers = "ui.row"
-shape = [
-  "movss [rbp+?],xmm7",
-  "movaps [rbp],xmm0",
-  "call *",
-  "movaps xmm1,xmm10",
-  "lea rcx,[rbp+?]",
-  "call {ui.row}",
-]
+shape = ["movss [rbp-?],xmm10", "call *", "movss xmm1,[rip+?]", "lea rcx,[rbp+?]", "call {ui.row}"]
 take = "address"
 check = ["mov [rsp+0x10],rbx", "mov [rsp+0x18],rdi", "push rbp", "mov rbp,rsp"]
 
@@ -7276,7 +7011,7 @@ check = ["push rbx", "sub rsp,0x30", "mov rcx,[rcx+0x8]"]
 id = "ui.text_field_state_key"
 sides = ["client"]
 in = "~fn:ui.text_field_editing"
-shape = ["mov r13,*", "mov [rbp+?],r12w"]
+shape = ["cmp byte [r14+0x1],0x0", "mov r12,*", "je ?"]
 take = "value"
 unbounded = true
 
@@ -7308,13 +7043,12 @@ id = "ui.toggle"
 sides = ["client"]
 in = "~c1:ui.toggle"
 shape = [
-  "call {~fn:ui.dropdown_capacity}",
-  "lea rdx,[rbp+?]",
+  "mov dword [rbp+rcx*8+?],0x3",
+  "movsd [rbp+rcx*8+?],xmm3",
   "lea rcx,[rbp+?]",
-  "movups [rax+?],xmm7",
-  "mov [rax],?",
-  "movsd [rax+?],xmm6",
   "call *",
+  "movzx ecx,[rbp+?]",
+  "or ?r,al",
 ]
 take = "address"
 check = ["mov rax,rsp", "mov [rax+0x10],rdx", "push rbp"]
@@ -7364,7 +7098,7 @@ range = [0x620, 0x1882]
 id = "ui.toggle_label"
 sides = ["client"]
 in = "ui.toggle"
-shape = ["movups xmm0,[rdi+*]", "lea rcx,[rsp+?]"]
+shape = ["movups xmm0,[rdi+*]", "lea rcx,[rbp-?]"]
 take = "value"
 range = [0x604, 0x1810]
 
@@ -7787,7 +7521,7 @@ check = ["push rbx", "sub rsp,0x20", "mov rbx,rcx"]
 id = "weather.entry_data"
 sides = ["client"]
 in = "weather.free"
-shape = ["lea rax,[rdx+*]", "xor esi,esi"]
+shape = ["lea rax,[rdx+*]", "... 3", "test rdx,rdx"]
 take = "value"
 range = [4, 16]
 
@@ -8258,9 +7992,9 @@ sides = ["client"]
 in = "~c0:survivors.registry_load"
 shape = [
   "call *",
-  "mov rcx,[rsi+?]",
+  "mov rcx,[rbp+?]",
   "call ?",
-  "mov rcx,[rsi+?]",
+  "mov rcx,[rbp+?]",
   "mov rdx,rax",
   "call {~fn:terrain.registry_resource}",
 ]
@@ -8329,7 +8063,7 @@ loads = ["[server] Shutdown Timeout"]
 id = "~c0:survivors.registry_load"
 sides = ["client"]
 in = "~c2:~fn:label.max_text"
-shape = ["call *", "mov rdi,rbx"]
+shape = ["mov [rsp+?],rax", "call *", "mov rdi,rbx"]
 take = "address"
 
 [[route]]
@@ -8348,7 +8082,7 @@ loads = ["16:9"]
 id = "~c0:~c0:knowledge.player_value"
 sides = ["client"]
 system = "player_ui"
-shape = ["call *", "mov rdx,[rbp+?]", "mov rcx,rdi"]
+shape = ["call *", "mov rdx,[rbp+?]", "mov rcx,rbx", "call ?"]
 take = "address"
 
 [[route]]
@@ -8618,7 +8352,7 @@ loads = ["[save2] Failed to load inventory for container %k with %k"]
 [[route]]
 id = "~c2:~c4:~fn:ui.nav_config_size"
 sides = ["client"]
-loads = ["logicSpawnCategoryContextMenuScope"]
+loads = ["logicCategoryContextMenuScope"]
 
 [[route]]
 id = "~c2:~fn:label.max_text"
@@ -9313,10 +9047,10 @@ in = "~c4:~fn:ui.button_sound"
 shape = [
   "call *",
   "movaps xmm1,xmm7",
-  "lea rcx,[rbp+?]",
+  "lea rcx,?m",
   "call ?",
   "xor edx,edx",
-  "lea rcx,[rbp]",
+  "lea rcx,?m",
   "call {ui.frame_open}",
 ]
 take = "address"
@@ -9375,7 +9109,7 @@ take = "address"
 id = "ui.text_field_start"
 sides = ["client"]
 in = "~text_field_step"
-shape = ["cmp [rsi+*],?", "je ?", "movups xmm0,[r15]"]
+shape = ["cmp [rsi+*],?", "je ?", "movups xmm0,[r14]"]
 take = "value"
 range = [0xcc4, 0x3310]
 
@@ -9498,7 +9232,7 @@ check = ["mov r11,rsp", "mov [r11+0x20],r9", "mov [r11+0x18],r8"]
 id = "ui.button_icon_shown"
 sides = ["client"]
 in = "ui.button"
-shape = ["cmp [rbx+*],sil", "je ?", "movss xmm2,?"]
+shape = ["cmp [rbx+*],?r", "je ?", "movss xmm2,?"]
 take = "value"
 range = [48, 128]
 
@@ -9516,7 +9250,7 @@ range = [32, 128]
 id = "~fn:ui.button_frame"
 sides = ["client"]
 in = "ui.button"
-shape = ["movsd [rbp-?],xmm6", "call *", "mov rcx,[rbp-?]"]
+shape = ["movsd ?m,?r", "call *", "mov rcx,?m"]
 take = "address"
 
 [[route]]
@@ -9792,7 +9526,7 @@ loads = ["codexTab"]
 id = "ui.menu_tab"
 sides = ["client"]
 in = "~in_game_menu"
-shape = ["lea rax,[r15+*]", "mov ecx,?", "cmovne rcx,rax", "mov qword [rcx],0x6"]
+shape = ["lea rax,[r14+*]", "mov ecx,?", "cmovne rcx,rax", "mov qword [rcx],0x6"]
 take = "value"
 range = [0x18f38, 0x63d10]
 
@@ -9891,7 +9625,7 @@ range = [0x24, 0x90]
 id = "ui.recipe_highlighted"
 sides = ["client"]
 callers = "ui.column"
-shape = ["mov [?+*],?r", "lea r8,[rbx+rbx*8]", "shl r8,0x3"]
+shape = ["mov [?+*],?r", "lea r8,[rbx+rbx*4]", "shl r8,0x4"]
 take = "value"
 range = [0x74, 0x1d0]
 
@@ -9960,7 +9694,7 @@ shape = ["lea rcx,[rbp+?]", "call {ui.frame_close}", "lea rcx,[rbp+?]", "call {u
 id = "ui.tooltip_plain_site"
 sides = ["client"]
 in = "~fn:ui.item_viewer"
-shape = ["cmp dword [rsi+0xf4],0x0", "je ?b", "movaps xmm0,xmm7"]
+shape = ["cmp dword [rsi+0xf4],0x0", "je ?b", "movaps xmm0,xmm10"]
 
 [[route]]
 id = "ui.viewer_layout"

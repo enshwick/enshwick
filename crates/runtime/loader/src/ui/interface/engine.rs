@@ -306,7 +306,6 @@ pub(super) struct MenuLayout {
     pub(super) entry_text: usize,
     pub(super) entry_font: usize,
     pub(super) action_node: usize,
-    pub(super) action_bound: usize,
 }
 
 impl MenuLayout {
@@ -317,7 +316,6 @@ impl MenuLayout {
             entry_text: field(lookup, pinned::ui::MENU_ENTRY_TEXT.id())?,
             entry_font: field(lookup, pinned::ui::MENU_ENTRY_FONT.id())?,
             action_node: field(lookup, pinned::ui::ACTION_NODE.id())?,
-            action_bound: field(lookup, pinned::ui::ACTION_BOUND.id())?,
         })
     }
 }

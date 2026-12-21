@@ -2,13 +2,53 @@
 # `sealed` ties it to the code that finds it, so a report edited by hand or
 # left behind by that code fails `cargo xtask check`.
 
-sealed = "aee570c79cbb87ca885a1095a2e85e9917e03a8bf1d9b849a0c5711e49bd1b7c"
+sealed = "352cd82e4b0821ddc5af12ea0049a5bc1cf5656eb93a72dfbdf16d553755d966"
 build = "client, Steam build 26320373, game 1283531, executable 69f0e9573b32c24a8838d3fff550824c/520"
 side = "client"
 steam_build = 26320373
 game_version = 1283531
 checked = "2026-11-14"
-entries = 988
-routed = 960
-missing = []
+entries = 954
+routed = 926
+missing = ["access.object_id", "access.object_kind", "bases.cursor", "bases.cursor_balancing", "bases.item_altar", "bases.max_altars_reached", "building.corner_size", "building.cursor_no_permission", "building.no_build_test", "building.seam_check", "building.zone_entry_ignored", "building.zone_entry_size", "building.zone_list_count", "building.zone_list_entries", "inventory.copy_empty_state.view", "inventory.desc_size", "inventory.move_all", "inventory.move_amount", "inventory.txn_new", "survivors.cursor_return", "survivors.cursor_return_a", "survivors.cursor_return_b", "survivors.ui_map_values", "ui.button", "ui.button_extent", "ui.button_icon", "ui.button_icon_shown", "ui.button_kind", "ui.button_padding_x", "ui.button_padding_y", "ui.button_scale", "ui.dropdown_enabled", "ui.dropdown_extent", "ui.dropdown_init"]
 unread = ["attribute.experience_needed_slot", "attribute.fuel_max_slot", "attribute.health_adder_slot", "attribute.health_max_slot", "attribute.mana_adder_slot", "attribute.mana_max_slot", "attribute.shroud_max_slot", "attribute.stamina_adder_slot", "attribute.stamina_max_slot"]
+
+[[feature]]
+name = "altars"
+state = "partly"
+missing = ["building.corner_size", "building.seam_check", "building.zone_entry_ignored", "building.zone_entry_size", "building.zone_list_count", "building.zone_list_entries"]
+
+[[feature]]
+name = "bases"
+state = "partly"
+missing = ["bases.cursor", "bases.cursor_balancing", "bases.item_altar", "bases.max_altars_reached"]
+
+[[feature]]
+name = "interactions"
+state = "partly"
+missing = ["access.object_id", "access.object_kind"]
+
+[[feature]]
+name = "inventory"
+state = "partly"
+missing = ["inventory.copy_empty_state.view", "inventory.desc_size", "inventory.move_all", "inventory.move_amount", "inventory.txn_new"]
+
+[[feature]]
+name = "rights"
+state = "partly"
+missing = ["building.no_build_test", "building.zone_entry_ignored", "building.zone_entry_size", "building.zone_list_count", "building.zone_list_entries"]
+
+[[feature]]
+name = "survivors"
+state = "partly"
+missing = ["survivors.cursor_return", "survivors.cursor_return_a", "survivors.cursor_return_b", "survivors.ui_map_values"]
+
+[[feature]]
+name = "ui"
+state = "partly"
+missing = ["ui.button", "ui.button_extent", "ui.button_padding_x", "ui.button_padding_y", "ui.button_scale", "ui.button_kind", "ui.button_icon", "ui.button_icon_shown", "ui.dropdown_enabled", "ui.dropdown_extent", "ui.dropdown_init"]
+
+[[feature]]
+name = "vetoes"
+state = "partly"
+missing = ["building.cursor_no_permission"]
