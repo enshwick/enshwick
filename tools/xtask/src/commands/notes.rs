@@ -3,7 +3,6 @@
 //! change, then how to install, the game version it was checked against,
 //! each crate's changelog section of that version and the known issues.
 
-use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use cargo_enshwick::changelog::{ALPHA_WARNING, CHANGELOG, CHANGES, closed};
@@ -16,6 +15,8 @@ use crate::{Package, packages, say, workspace_root};
 pub(crate) const LOADER: &str = "enshwick-loader";
 /// GitHub refuses a release body longer than this, in characters.
 const MAX_BODY: usize = 125_000;
+/// The repository the release is made in, as the workspace manifest names it.
+const REPOSITORY: &str = "https://github.com/enshwick/enshwick";
 const INSTALL: &str = "Extract `enshwick.zip` into the folder that holds \
 `enshrouded.exe` or `enshrouded_server.exe`. It holds the loader and no mod: \
 each mod ships in its own archive.";
@@ -147,14 +148,51 @@ fn build(table: &str) -> Result<GameBuild, String> {
     })
 }
 
-/// Each package's changelog section of `version`, as `(package, section)`;
-/// a package without a changelog, or with an empty section, is left out,
-/// and one with change files not joined yet is refused.
-fn changes(
-    root: &Path,
-    packages: &[Package],
-    version: &str,
-) -> Result<Vec<(String, String)>, String> {
+/// One package's changelog section of the release's version.
+#[derive(Debug, PartialEq, Eq)]
+struct Change {
+    package: String,
+    /// The package's directory, relative to the repository root.
+    dir: String,
+    section: String,
+}
+
+impl Change {
+    /// The section under the package's heading, its headings one level
+    /// down; code blocks as they are.
+    fn full(&self) -> String {
+        let mut text = format!("\n### `{}`\n\n", self.package);
+        let mut fenced = false;
+        for line in self.section.lines() {
+            let start = line.trim_start();
+            if start.starts_with("```") || start.starts_with("~~~") {
+                fenced = !fenced;
+            } else if !fenced
+                && line.trim_start_matches('#').starts_with(' ')
+                && line.starts_with('#')
+            {
+                text.push('#');
+            }
+            text.push_str(line);
+            text.push('\n');
+        }
+        text
+    }
+
+    /// The package's heading and a link to its changelog at the release's
+    /// tag, for a section too long for the notes.
+    fn linked(&self, version: &str) -> String {
+        format!(
+            "\n### `{}`\n\nToo long for these notes: see [the changelog of `{}`]({REPOSITORY}/blob/v{version}/{}/{CHANGELOG}).\n",
+            self.package, self.package, self.dir
+        )
+    }
+}
+
+/// Each package's changelog section of `version`; a package without a
+/// changelog, or with an empty section, is left out, and one with change
+/// files not joined yet is refused.
+fn changes(root: &Path, packages: &[Package], version: &str) -> Result<Vec<Change>, String> {
     let mut changes = Vec::new();
     for package in packages {
         let dir = root.join(&package.dir);
@@ -173,7 +211,11 @@ fn changes(
         if let Some(section) =
             closed(&text, version).map_err(|e| format!("{}: {e}", path.display()))?
         {
-            changes.push((package.name.clone(), section.to_owned()));
+            changes.push(Change {
+                package: package.name.clone(),
+                dir: package.dir.clone(),
+                section: section.to_owned(),
+            });
         }
     }
     if changes.is_empty() {
@@ -206,10 +248,13 @@ fn checked(builds: &[GameBuild]) -> Result<String, String> {
     }
 }
 
+/// The notes; when they would overflow a release body, the longest
+/// sections, one at a time, give way to a link to their changelog until
+/// the notes fit.
 fn notes(
     version: &str,
     builds: &[GameBuild],
-    changes: &[(String, String)],
+    changes: &[Change],
     known_issues: &str,
 ) -> Result<String, String> {
     let semver = semver::Version::parse(version).map_err(|e| format!("{version}: {e}"))?;
@@ -232,30 +277,26 @@ fn notes(
         checked(builds)?
     );
     text.push_str("\n## What changed\n");
-    for (package, section) in changes {
-        let _infallible = write!(text, "\n### `{package}`\n\n");
-        // Headings one level down, under the package's; code blocks as they are.
-        let mut fenced = false;
-        for line in section.lines() {
-            let start = line.trim_start();
-            if start.starts_with("```") || start.starts_with("~~~") {
-                fenced = !fenced;
-            } else if !fenced
-                && line.trim_start_matches('#').starts_with(' ')
-                && line.starts_with('#')
-            {
-                text.push('#');
-            }
-            text.push_str(line);
-            text.push('\n');
-        }
-    }
     let none = format!("None reported for this {kind}.");
     let known_issues = Some(known_issues.trim())
         .filter(|s| !s.is_empty())
         .unwrap_or(&none);
-    let _infallible = writeln!(text, "\n## Known issues\n\n{known_issues}");
-    let length = text.chars().count();
+    let tail = format!("\n## Known issues\n\n{known_issues}\n");
+    let mut sections: Vec<String> = changes.iter().map(Change::full).collect();
+    let chars = |s: &str| s.chars().count();
+    let mut length = chars(&text) + sections.iter().map(|s| chars(s)).sum::<usize>() + chars(&tail);
+    let mut longest: Vec<usize> = (0..sections.len()).collect();
+    longest.sort_by_key(|&i| std::cmp::Reverse(chars(&sections[i])));
+    for i in longest {
+        if length <= MAX_BODY {
+            break;
+        }
+        let linked = changes[i].linked(version);
+        length = length - chars(&sections[i]) + chars(&linked);
+        sections[i] = linked;
+    }
+    text.extend(sections);
+    text.push_str(&tail);
     if length > MAX_BODY {
         return Err(format!(
             "the notes of {version} have {length} characters; GitHub takes {MAX_BODY} at most"
@@ -293,12 +334,58 @@ mod tests {
                 game_version: Some(1_287_369),
                 steam_build: Some(26_430_253),
             }],
-            &[(
-                "enshwick".to_owned(),
-                "### Added\n\n- controls (#930)".to_owned(),
-            )],
+            &[change("enshwick", "### Added\n\n- controls (#930)")],
             "",
         )
+    }
+
+    fn change(package: &str, section: &str) -> Change {
+        Change {
+            package: package.to_owned(),
+            dir: format!("crates/{package}"),
+            section: section.to_owned(),
+        }
+    }
+
+    #[test]
+    fn notes_too_long_link_the_longest_sections_to_their_changelogs() -> Result<(), String> {
+        let long = format!("- {}", "x".repeat(MAX_BODY / 2));
+        let text = notes(
+            "1.0.0",
+            &[side("server", 1, 1)],
+            &[
+                change("enshwick", &format!("{long}{}", "y".repeat(100))),
+                change("enshwick-world", "- small"),
+                change("cargo-enshwick", &long),
+            ],
+            "",
+        )?;
+        assert!(text.chars().count() <= MAX_BODY);
+        let linked = |package: &str| {
+            format!(
+                "### `{package}`\n\nToo long for these notes: see [the changelog of `{package}`](https://github.com/enshwick/enshwick/blob/v1.0.0/crates/{package}/CHANGELOG.md).\n"
+            )
+        };
+        assert!(text.contains(&linked("enshwick")), "{text}");
+        assert!(!text.contains(&linked("cargo-enshwick")));
+        assert!(text.contains("### `enshwick-world`\n\n- small\n"));
+        let order: Vec<usize> = ["`enshwick`", "`enshwick-world`", "`cargo-enshwick`"]
+            .iter()
+            .filter_map(|p| text.find(&format!("### {p}")))
+            .collect();
+        assert!(
+            order.is_sorted() && order.len() == 3,
+            "sections keep their order"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn the_repository_is_the_one_the_workspace_manifest_names() -> Result<(), String> {
+        let path = workspace_root().join("Cargo.toml");
+        let manifest = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
+        assert!(manifest.contains(&format!("repository = \"{REPOSITORY}\"")));
+        Ok(())
     }
 
     #[test]
@@ -327,7 +414,7 @@ mod tests {
             notes(
                 "1.0.0-alpha.12",
                 &[side("server", 1, 1)],
-                &[("enshwick".to_owned(), "- a".to_owned())],
+                &[change("enshwick", "- a")],
                 issues,
             )
         };
@@ -344,7 +431,7 @@ mod tests {
         let text = notes(
             "1.0.0-alpha.12",
             &[side("server", 1, 1)],
-            &[("enshwick".to_owned(), section.to_owned())],
+            &[change("enshwick", section)],
             "",
         )?;
         assert!(text.contains("#### Added\n\n```rust\n#[hook]\n# hidden\n```\n#hashtag\n"));
@@ -356,7 +443,7 @@ mod tests {
         let text = notes(
             "1.0.0-alpha.12",
             &[build("side = \"client\"\n")?],
-            &[("enshwick".to_owned(), "- a".to_owned())],
+            &[change("enshwick", "- a")],
             "",
         )?;
         assert!(text.contains("checked against an unknown game version on the client.\n"));
@@ -471,7 +558,14 @@ mod tests {
         ]);
         let packages = [package("a", "a"), package("b", "b"), package("c", "c")];
         let changes = changes(&root, &packages, "1.0.0-alpha.12")?;
-        assert_eq!(changes, [("a".to_owned(), "- a".to_owned())]);
+        assert_eq!(
+            changes,
+            [Change {
+                package: "a".to_owned(),
+                dir: "a".to_owned(),
+                section: "- a".to_owned(),
+            }]
+        );
         Ok(())
     }
 
@@ -508,7 +602,7 @@ mod tests {
         let text = notes(
             "1.0.0",
             &[side("server", 1_287_369, 1)],
-            &[("enshwick".to_owned(), "- a".to_owned())],
+            &[change("enshwick", "- a")],
             "",
         )?;
         assert!(text.starts_with(INSTALL), "{text}");
