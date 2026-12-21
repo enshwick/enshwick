@@ -9641,7 +9641,7 @@ sides = ["client"]
 callers = "ui.item_slot"
 shape = ["lea rcx,[rsp+?]", "movzx esi,dl", "call *", "mov [rsp+?],sil"]
 take = "address"
-check = ["sub rsp,?i", "movups xmm0,[rip+?]", "mov qword [rcx+0x18],?i"]
+check = ["sub rsp,?i", "movups xmm0,[rip+?]", "mov qword [rcx+0x20],?i"]
 
 [[route]]
 id = "ui.item_slot_clickable"
@@ -9659,7 +9659,7 @@ range = [49, 159]
 id = "ui.item_slot_focusable"
 sides = ["client"]
 in = "ui.item_slot"
-shape = ["cmp byte [?1+*],0x0", "mov [rbp-?],rax", "je ?b", "cmp qword [?1+0x18],?i"]
+shape = ["cmp byte [?1+*],0x0", "mov r13,rax", "mov [rbp-?],rax", "je ?b", "cmp qword [?1+0x20],?i"]
 take = "value"
 range = [0x30, 0xc2]
 
@@ -9866,7 +9866,7 @@ range = [72, 0x120]
 id = "ui.item_slot_state"
 sides = ["client"]
 in = "ui.item_slot"
-shape = ["movups [rbx],xmm0", "movups xmm0,[rsp+?]", "movups [rbx+*],xmm0", "call ?b"]
+shape = ["movups xmm0,[rsp+?]", "movups [rbx],xmm8", "movups [rbx+*],xmm0", "call ?b", "movaps xmm6,[rsp+?]"]
 take = "value"
 range = [8, 0x20]
 
@@ -9874,7 +9874,7 @@ range = [8, 0x20]
 id = "ui.item_slot_state_local"
 sides = ["client"]
 in = "ui.item_slot"
-shape = ["movups [rbx],xmm0", "movups xmm0,[rsp+*]", "movups [rbx+?],xmm0", "call ?b"]
+shape = ["movups xmm0,[rsp+*]", "movups [rbx],xmm8", "movups [rbx+?],xmm0", "call ?b", "movaps xmm6,[rsp+?]"]
 take = "value"
 range = [0x30, 0xc0]
 
@@ -9882,7 +9882,7 @@ range = [0x30, 0xc0]
 id = "ui.item_slot_focused"
 sides = ["client"]
 in = "ui.item_slot"
-shape = ["call ?b", "mov [rsp+*],al", "movzx edi,al", "test al,al"]
+shape = ["call ?b", "mov [rsp+*],al", "movzx ebx,al", "test al,al"]
 take = "value"
 range = [0x30, 0xc0]
 
