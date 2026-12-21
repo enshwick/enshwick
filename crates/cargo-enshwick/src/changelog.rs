@@ -334,6 +334,22 @@ impl Fragment {
         Ok(Self { entries })
     }
 
+    /// Lists the file's entries in file order, for checks that read what an
+    /// entry says; each is its `- ` line with its indented lines.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use cargo_enshwick::changelog::Fragment;
+    ///
+    /// let fragment = Fragment::parse("### Fixed\n\n- A bug.\n  Its cause.\n")?;
+    /// assert_eq!(fragment.entries().collect::<Vec<_>>(), ["- A bug.\n  Its cause."]);
+    /// # Ok::<(), cargo_enshwick::changelog::Error>(())
+    /// ```
+    pub fn entries(&self) -> impl Iterator<Item = &str> {
+        self.entries.iter().map(|(_, entry)| entry.as_str())
+    }
+
     /// The section body of `fragments`: each heading of [`HEADINGS`] that
     /// has entries, in that order, with its entries in the order given.
     fn merged(fragments: &[Self]) -> String {

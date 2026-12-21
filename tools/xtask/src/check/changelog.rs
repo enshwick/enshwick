@@ -1,8 +1,9 @@
 //! The changelogs and change files of the workspace's packages: a pull
 //! request adds its entries as a file in its package's `changes/` folder,
 //! so a change written under a changelog's Unreleased section by hand, a
-//! change file that does not read and a `changes/` folder without a
-//! changelog beside it are problems.
+//! change file that does not read, a `changes/` folder without a
+//! changelog beside it and, from 1.0.0, a breaking entry without a
+//! migration note are problems.
 
 use std::path::Path;
 
@@ -45,6 +46,8 @@ pub(crate) fn check(root: &Path, packages: &[Package]) -> Vec<String> {
                 shown(CHANGES)
             ));
         }
+        let released = semver::Version::parse(&package.version)
+            .is_ok_and(|v| v.major >= 1 && v.pre.is_empty());
         for (name, text) in files {
             let shown = shown(&format!("{CHANGES}/{name}"));
             if Path::new(&name)
@@ -52,12 +55,28 @@ pub(crate) fn check(root: &Path, packages: &[Package]) -> Vec<String> {
                 .is_none_or(|ext| !ext.eq_ignore_ascii_case("md"))
             {
                 problems.push(format!("{shown}: a change file is Markdown, `<name>.md`"));
-            } else if let Err(why) = Fragment::parse(&text) {
-                problems.push(format!("{shown}: {why}"));
+                continue;
+            }
+            match Fragment::parse(&text) {
+                Err(why) => problems.push(format!("{shown}: {why}")),
+                Ok(fragment) if released => {
+                    problems.extend(fragment.entries().filter(|e| unmigrated(e)).map(|_| {
+                        format!(
+                            "{shown}: a breaking entry after 1.0 ends with `Migration:` and what a mod changes"
+                        )
+                    }));
+                }
+                Ok(_) => {}
             }
         }
     }
     problems
+}
+
+/// Whether a change-file entry is marked breaking and gives mods no
+/// migration note, which entries of a released version must.
+fn unmigrated(entry: &str) -> bool {
+    entry.to_ascii_lowercase().contains("**breaking") && !entry.contains("Migration:")
 }
 
 /// The change files of the package in `dir`, by name and sorted, each with
@@ -176,6 +195,35 @@ mod tests {
                 "a/changes/bad.md: line 1: an entry stands under a heading",
                 "a/changes/notes.txt: a change file is Markdown, `<name>.md`",
                 "b/changes: change files, but no CHANGELOG.md beside them to join into",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_breaking_entry_needs_a_migration_note_only_from_the_first_stable_version() {
+        let root = crate::scratch::Scratch::new("changes-migration").unwrap();
+        let breaking =
+            "### Changed\n\n- **Breaking:** `f` takes `x` (#1).\n\n### Fixed\n\n- A bug (#2).\n";
+        let migrated =
+            "### Changed\n\n- **Breaking:** `g` takes `y` (#3).\n  Migration: pass `y`.\n";
+        for (dir, file, text) in [
+            ("stable", "a.md", breaking),
+            ("stable", "b.md", migrated),
+            ("alpha", "a.md", breaking),
+        ] {
+            let folder = root.join(dir).join(CHANGES);
+            std::fs::create_dir_all(&folder).unwrap();
+            std::fs::write(root.join(dir).join(CHANGELOG), "## [Unreleased]\n").unwrap();
+            std::fs::write(folder.join(file), text).unwrap();
+        }
+        let alpha = Package {
+            version: "1.0.0-alpha.17".to_owned(),
+            ..package("alpha")
+        };
+        assert_eq!(
+            check(&root, &[package("stable"), alpha]),
+            [
+                "stable/changes/a.md: a breaking entry after 1.0 ends with `Migration:` and what a mod changes"
             ]
         );
     }

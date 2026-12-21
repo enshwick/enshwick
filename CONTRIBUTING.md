@@ -82,6 +82,18 @@ rules the hooks enforce, and the ones they cannot, are in this file:
   - `world`: `World::revive` stands a dead character up (#1036).
   ```
 
+- from 1.0.0 on, an entry that breaks a mod's build or behaviour opens with
+  `**Breaking:**` and ends with a migration note, `Migration:` and what a
+  mod changes to build and run again; `cargo xtask check` refuses a
+  breaking entry without one in a crate at 1.0.0 or later:
+
+  ```markdown
+  ### Changed
+
+  - **Breaking:** `World::revive` takes the character's health (#1400).
+    Migration: pass the character's maximum health for the old behaviour.
+  ```
+
 - a change to the API's public paths, an item added, renamed, moved or
   gated, rewrites `tools/public-paths.txt` with `cargo xtask public-paths`
   in the same pull request: the list is written from rustdoc's view of the

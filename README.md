@@ -11,6 +11,23 @@ in enshwick/docs, the source of the project's words. Change it there first.
 
 [![Coverage](https://codecov.io/gh/enshwick/enshwick/graph/badge.svg)](https://codecov.io/gh/enshwick/enshwick)
 
+## Enshwick is taking a long nap
+
+1.0 is done, and it's the last release for now. Enshwick was built with a lot
+of care: a stable ABI, typed APIs generated from the game itself, and mods
+that keep working on patch day. Polish and engineering were the whole point.
+
+But right now I don't see enough demand to justify keeping a whole platform
+running, so I'm putting it to bed. If you need mods today, check out
+[Kiln](https://github.com/frostdev-ops/kiln),
+[EMF](https://github.com/matenm/emf-enshrouded) and
+[ShroudForge](https://github.com/bonsaibauer/shroudforge): their authors are
+actively building them and they move fast. If enough people show up asking
+for Enshwick, I'll happily wake it up.
+
+Until then, the code is [MIT](LICENSE): take it, fork it, build something
+cool on it. The repositories stay open.
+
 Enshwick is in alpha: version 1.0 is not out yet. Until 1.0, anything may
 change between alphas, so back up your saves before you update. The site,
 [enshwick.com](https://enshwick.com), has the guides for players and server
