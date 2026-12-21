@@ -604,6 +604,7 @@ entries = [
   "textures.ring_tail",
   "textures.ring_tail_next",
   "textures.signal",
+  "ui.action_bound",
   "ui.action_extent",
   "ui.action_label",
   "ui.action_node",
@@ -1011,7 +1012,7 @@ class = "pattern"
 reason = "the text field's take of its caller's text into its kept state, the constructor's first-use copy as a function of its own: no code calls it directly, and only the exception table names it"
 
 [[class]]
-entries = ["ui.action_new"]
+entries = ["ui.action_new", "ui.action_new.bytes"]
 class = "pattern"
 reason = "the menu action spec's constructor: the main menu, the slider and the toggle build the spec inline since game 1326332, and no routed function calls it"
 

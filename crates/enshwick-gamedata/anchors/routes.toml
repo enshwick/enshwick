@@ -5609,6 +5609,14 @@ id = "trigger_knowledge_on_kill"
 system = "trigger_knowledge_on_kill"
 
 [[route]]
+id = "ui.action_bound"
+sides = ["client"]
+in = "ui.action_new"
+shape = ["mov rax,?", "mov [rbx+*],r10l"]
+take = "value"
+range = [13, 54]
+
+[[route]]
 id = "ui.action_extent"
 sides = ["client"]
 in = "ui.action_new"

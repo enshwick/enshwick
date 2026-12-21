@@ -2,7 +2,7 @@
 # `sealed` ties it to the code that finds it, so a report edited by hand or
 # left behind by that code fails `cargo xtask check`.
 
-sealed = "e235f0daf86265ef1cd6b68c0cb8b755857f80e82f3d09c2204e633b7d45dfc0"
+sealed = "bd1e0cef6c691df03eaae80759b8e2920fce2c586a3dfe4faf09e6242a2e0c8e"
 build = "client, Steam build 27410447, game 1326332, executable bed105b1b358584aa4068a7c9b905d19/472"
 side = "client"
 steam_build = 27410447
@@ -10,5 +10,5 @@ game_version = 1326332
 checked = "2026-12-21"
 entries = 987
 routed = 958
-missing = []
+missing = ["ui.action_bound"]
 unread = ["attribute.experience_needed_slot", "attribute.fuel_max_slot", "attribute.health_adder_slot", "attribute.health_max_slot", "attribute.mana_adder_slot", "attribute.mana_max_slot", "attribute.shroud_max_slot", "attribute.stamina_adder_slot", "attribute.stamina_max_slot"]

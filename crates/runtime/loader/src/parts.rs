@@ -54,6 +54,8 @@ mod tests {
     /// Entries the tables pin that no part of the loader names yet.
     const UNNAMED: &[&str] = &[
         "actor.state_in_shroud",
+        // A byte of the menu action spec the action query never reads.
+        "ui.action_bound",
         "attribute.experience",
         "attribute.experience_needed_slot",
         "attribute.fuel",
