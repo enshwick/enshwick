@@ -2,32 +2,13 @@
 # `sealed` ties it to the code that finds it, so a report edited by hand or
 # left behind by that code fails `cargo xtask check`.
 
-sealed = "378c49b99d13129b53b41e753e1d678d46ca283b251866dff591cdaff8c46dfc"
+sealed = "e235f0daf86265ef1cd6b68c0cb8b755857f80e82f3d09c2204e633b7d45dfc0"
 build = "client, Steam build 27410447, game 1326332, executable bed105b1b358584aa4068a7c9b905d19/472"
 side = "client"
 steam_build = 27410447
 game_version = 1326332
 checked = "2026-12-21"
-entries = 931
-routed = 900
-missing = ["bases.allocator", "bases.answer_box", "bases.answer_size", "bases.grouping", "bases.heap_free", "bases.holder_at", "bases.kind", "bases.new_base", "bases.record_list_all", "bases.record_list_kept", "bases.sort", "bases.sort_all", "bases.sort_answer_word", "bases.sort_entity_position", "recipe.menu_known", "ui.action_bound", "ui.action_extent", "ui.action_new", "ui.action_node", "ui.attribute_row_cell", "ui.attribute_row_cell_second", "ui.attribute_row_label_length", "ui.attribute_row_trend", "ui.button_align", "ui.dropdown", "ui.dropdown_external", "ui.entry_value", "ui.item_slot_focusable", "ui.item_slot_focused", "ui.item_slot_init", "ui.item_slot_init_end", "ui.item_slot_state", "ui.item_slot_state_local", "ui.menu_tab", "ui.nav_axis", "ui.nav_end", "ui.nav_extent", "ui.nav_flags", "ui.nav_highlight", "ui.nav_init", "ui.nav_input", "ui.nav_input_kind", "ui.nav_kind", "ui.nav_layer", "ui.nav_sound", "ui.nav_wrap", "ui.node_height", "ui.node_min_height", "ui.post_join", "ui.post_password", "ui.post_password_len", "ui.post_session", "ui.post_start_play", "ui.post_world", "ui.recipe_highlighted", "ui.scroll_input", "ui.scroll_nav", "ui.separator", "ui.separator_height", "ui.separator_margin", "ui.separator_offset", "ui.text_field_input", "ui.text_field_start", "ui.text_field_state_key", "ui.toggle_label", "ui.tooltip_plain_site"]
-
-[[feature]]
-name = "bases"
-state = "partly"
-missing = ["bases.grouping", "bases.holder_at", "bases.new_base", "bases.sort", "bases.sort_all", "bases.sort_answer_word", "bases.sort_entity_position", "bases.allocator", "bases.answer_box", "bases.answer_size", "bases.kind", "bases.record_list_all", "bases.record_list_kept", "bases.heap_free"]
-
-[[feature]]
-name = "client_control"
-state = "partly"
-missing = ["ui.menu_tab", "ui.post_join", "ui.post_password", "ui.post_password_len", "ui.post_start_play", "ui.post_world", "ui.post_session", "ui.recipe_highlighted"]
-
-[[feature]]
-name = "recipes"
-state = "off"
-missing = ["recipe.menu_known"]
-
-[[feature]]
-name = "ui"
-state = "partly"
-missing = ["ui.action_bound", "ui.action_extent", "ui.action_new", "ui.action_node", "ui.attribute_row_cell", "ui.attribute_row_cell_second", "ui.attribute_row_label_length", "ui.attribute_row_trend", "ui.button_align", "ui.dropdown", "ui.dropdown_external", "ui.entry_value", "ui.item_slot_focusable", "ui.item_slot_focused", "ui.item_slot_init", "ui.item_slot_init_end", "ui.item_slot_state", "ui.item_slot_state_local", "ui.nav_axis", "ui.nav_end", "ui.nav_extent", "ui.nav_flags", "ui.nav_highlight", "ui.nav_init", "ui.nav_input", "ui.nav_input_kind", "ui.nav_kind", "ui.nav_layer", "ui.nav_sound", "ui.nav_wrap", "ui.node_height", "ui.node_min_height", "ui.scroll_input", "ui.scroll_nav", "ui.text_field_input", "ui.separator", "ui.separator_height", "ui.separator_margin", "ui.separator_offset", "ui.text_field_state_key", "ui.text_field_start", "ui.toggle_label", "ui.tooltip_plain_site"]
+entries = 987
+routed = 958
+missing = []
+unread = ["attribute.experience_needed_slot", "attribute.fuel_max_slot", "attribute.health_adder_slot", "attribute.health_max_slot", "attribute.mana_adder_slot", "attribute.mana_max_slot", "attribute.shroud_max_slot", "attribute.stamina_adder_slot", "attribute.stamina_max_slot"]
