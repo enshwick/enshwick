@@ -6,6 +6,939 @@ Each entry names the pull request that made the change.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+### Added
+
+- `abi::ALPHA_MAJORS`, the ABI majors 5 to 12 of the alphas: a loader asks
+  to rebuild a mod built for one of them instead of asking for a newer
+  Enshwick, and no stable major takes one of them (#1282).
+- `Interaction::new`, `Interaction::with_item` and `Interaction::with_position` build an interaction for a test of a filter; with the `unstable` feature, `Interaction::with_moved` and `Move::new` add the move it carries.
+- `Load::add_buff` and `buffs::NewBuff` add a buff type of a mod's own: a
+  copy of a vanilla type in the game's buff collection with its own name,
+  description, icon, default life time, slot and flags, and `plain` to drop
+  what the vanilla type runs. A mod's types are served on both sides in one
+  patch with the collection's hash map rebuilt; `add_buff` refuses at init a
+  server-only mod, a `like` the game lacks, an id the game has and an id the
+  mod added before; Luau `enshwick.buffs.add_buff()`. Unstable (#1153).
+- Fake host: `FakeHost::buffs` sets the buff collection's layout and puts a
+  vanilla collection of the given types in the archive (#1153).
+- The `lucky` example adds a buff type with its own icon, name and luck
+  modifier, given by a control on L (#1153).
+- With the `unstable` feature, `Load::add_container` adds a container type: a prop copied from a vanilla
+  container whose template holds `NewContainer::slots` slots, whole rows of 8
+  up to 128.
+- With the `unstable` feature, `Load::container_rule` decides, stack by stack, what enters the containers
+  placed from an item, a mod's own or a vanilla one: a drag, a swap, Take
+  All, Deposit All or Stacks, Refill Stacks and an area deposit are all asked,
+  and a refused stack stays where it was.
+- With the `unstable` feature, an interaction filter's `Interaction::moved` carries what a move moves:
+  its kind (`interactions::Transfer`, `Interaction::transfer`), the game's
+  `InventoryActionType` and amount, the stack, both containers and both
+  slots.
+- With the `unstable` feature, `Batch::hide_in_ui` gives without the pickup message, and
+  `Inventories::show_pickup` shows the message without a give.
+- `Interaction::new` builds an ABI call with the other fields zero.
+- The Luau mirror: `enshwick.inventory.add_container`,
+  `enshwick.inventory.container_rule`, `enshwick.inventory.show_pickup`,
+  `hide_in_ui` in a batch and `moved` in an interaction.
+- ABI 12.9: `HostApi::container_rule` with `ContainerPut` and
+  `ContainerRuleFn`, `HostApi::show_pickup`, `InventoryRequest::HIDE_IN_UI`,
+  and the move fields of `Interaction` with its `ACTION_*` and `TRANSFER_*`
+  constants.
+- `script::ErrorKind` names the kind a script reads from an error; derive it
+  beside `thiserror::Error` (#1300).
+- `World::when_settled` runs a handler once a transaction stopped running:
+  a step after it is written whole (applied, or expired meanwhile), when its
+  placed props stand, or once it ended otherwise or a bound passed, with a
+  `Settled` of its status and props, whose `standing` gives the prop that
+  stands; Luau has
+  `enshwick.world.when_settled` (#1130).
+- The fake host's `expire_transactions` drops the undo data of written
+  transactions, as the loader does at its memory cap (#1130).
+- `Blob::over` edits a blob in a served resource's `Output`, and
+  `resources::Grow` names the byte stores a blob and the content helpers
+  build in (#1130).
+- `world::PlayerRef` names one player by account key, by character or by a
+  `Player`; `map.uncover`, `uncover_all` and `waypoint`, `World::tell`,
+  `notify`, `can_build`, `respawn_point` and `set_respawn_point`,
+  `Knowledge::grant_account` and `revoke_account`, and `quests::Holder` take
+  it (#1295).
+- `vetoes::Verdict` answers every filter: `Pass`, `Allow`, `Refuse` and
+  `RefuseBecause` (#1295).
+- `Entity::from_raw` builds an entity from the engine's number and refuses 0
+  (#1295).
+- The `console` and `services` modules, `Load::limit_altar_level` and
+  `altars::set_base_limit` are stable (#1295).
+- With the `typed` feature, a client mod reads the keys the player bound to
+  the game's own controls with `Input::binding`, rebinds one with
+  `Input::rebind` and gives it back with `Input::reset_binding`; the
+  loader writes a rebind again each time the game rebuilds its bindings,
+  and a rebind is its mod's own, ending when that mod gives it back or
+  turns off.
+  `input::Binding`, `input::BoundKey` and `input::BindingError` go with
+  them, and Luau has `enshwick.input.binding`, `rebind` and
+  `reset_binding`. Unstable.
+- ABI 12.20: `HostApi::game_binding`, `HostApi::game_rebind` and
+  `abi::GameBinding`.
+- The fake host names a game action with its keys through
+  `Installed::bind_game_action` and reports a mod's rebind through
+  `Installed::game_rebind`.
+- `Effects::notify` (unstable) raises a notifier at a place or on an entity, which every client in range plays; at most `MAX_NOTIFIES_PER_STEP` (32) per mod in one server step, entity 0 and a position that is not finite refused. `Load::on_notify` hears every notify event the server raises but its visual effects, and `game_events::NotifyEvent` every notify event. The book's sounds chapter shows both, in Rust and Luau.
+- `Grow::reserve` makes room for a build's final length, so a served
+  output takes one loan (#1136).
+- Fake host: `Installed::is_off` tells whether the fake turned the mod off,
+  and `FakeHost::refuse_tick` refuses one periodic tick subscription, as
+  the loader refuses a tick it cannot list (#1136).
+- With the `typed` feature, `quests::Quests` starts, advances, completes and
+  resets a quest for a player or the world (`quests::Holder`), vanilla
+  quests and mods' alike, on the game's own knowledge.
+- With the `typed` feature, quest steps take objectives the journal counts
+  (`content::journal::Objective`), and `quests::Quests::signal` counts a
+  mod's own.
+- `events::QuestStarted`, `events::QuestStepDone` and `events::QuestProgressed`: the loader derives them from the knowledge that quest steps test, for the game's quests and mods' quests, and a step that a game query decides is asked again for three steps after a change of the knowledge its query reads. What a player holds when they join raises nothing.
+- `Load::on_quest_reward` with `quests::QuestPayment` and `quests::QuestPay`: a filter keeps, changes or refuses the experience the game pays for a quest, in the game's own payment; a refused quest pays nothing and still completes. A filter sees whether one before it refused (`allowed`); other values leave a refusal standing, and `QuestPay::Allow` pays a refused quest again. Luau has `enshwick.quests.on_quest_reward`.
+- ABI 12.22: `Event::QUEST_STARTED`, `Event::QUEST_STEP_DONE`, `Event::QUEST_PROGRESSED`, `abi::QuestStepData`, `abi::QuestProgressData`, `abi::QuestPayment`, `abi::QuestRewardFilterFn` and `HostApi::quest_reward_filter`.
+- `Knowledge::set` and `Knowledge::set_world` with `knowledge::KnowledgeNotice`, unstable: a mod sets a knowledge value exactly, quietly with every bit marked seen, or shown, granting what it gains the game's way. Luau has `enshwick.knowledge.set` and `enshwick.knowledge.set_world`. ABI 12.22: `HostApi::knowledge_set`, `KnowledgeChange::QUIET` and `KnowledgeChange::SHOWN`.
+- `sound::play` (unstable; no client has yet been seen playing it) starts
+  a sound container on a client in 2D, at a place,
+  on an entity it follows or as music, from any thread, and returns a
+  `SoundHandle` that stops it, fades its volume, moves it and reads its
+  `SoundState`; `sound::stop_all` stops every sound of the mod. The
+  client's sounds follow at most 64 entities, every mod's together; past
+  that a sound on a new entity fails with `PlayFailure::FollowFull`. A mod's
+  sounds end when it is turned off, and its world sounds when the
+  client's world ends. Luau `enshwick.sound.play{...}` and
+  `enshwick.sound.stop_all`.
+- ABI 12.17: `SoundPlay`, `SoundSteer`, `SoundInfo` and the `sound_play`,
+  `sound_steer` and `sound_state` host functions; `SoundPlay::in_bounds`
+  and `SoundSteer::in_bounds` hold their bounds for the loader and the
+  fake host alike.
+- Fake host (unstable): `Installed::sounds` and `FakeSound` list the sounds a mod
+  started; the next `draw_frame` starts the queued ones.
+- `Load::add_voiceover` (unstable; no client has yet been heard playing
+  it) adds a voiced line from one audio file
+  set per voice language, with a fallback language for the slots it leaves
+  empty; `Load::change_voiceover` gives a game line new recordings in some
+  languages and keeps the others. `NewVoiceover`, `VoiceLine`,
+  `VoiceoverId`. Luau `enshwick.sound.add_voiceover` and
+  `change_voiceover`.
+- `Load::add_music` (unstable; no client has yet been heard playing it)
+  adds recordings and a music row of the
+  client's ambience: by environment, fog, indoors, battle and time of day,
+  with its volume and pause; rows of several mods add up in load order.
+  `NewMusic`, `MUSIC_VOLUME`, `DAY`. Luau `enshwick.sound.add_music`.
+- Data packs: `[[voiceover]]` and `[[music]]` tables in `sounds.toml`.
+- `sound::play_for` (unstable; a server copy sends it, no client has yet
+  been seen playing it) plays a sound container from a mod's server part on
+  the clients that run Enshwick and the mod: for one player, for everyone
+  or near a place, at most 32 per mod in one server step; a hosting
+  client's own player hears it too. The `RemoteSound` it returns stops,
+  fades and moves the sound on those clients. Luau
+  `enshwick.sound.play_for`.
+- ABI 12.18: `SoundAudience` and the `sound_play_for` and
+  `sound_steer_for` host functions; `SoundAudience::in_bounds` and
+  `SoundAudience::hears` hold the audience's rules for the loader and the
+  fake host alike.
+- Fake host (unstable): `Installed::sent_sounds` lists the sounds a mod sent clients
+  and to whom; `Installed::hear_sound` takes one as a client does.
+- `SoundChange` sets every value of a sound container, each bounded: `scene`, `has_position`, `sleep` and `sleep_randomness`, `avoid_repeating_last`, `loop_same_take`, `max_count`, `stealing_mode`, `random_position`, `mute_on_main`, `gamepad_speaker` and `gamepad_vibration`.
+- `SoundChange::takes` replaces or adds a container's takes (`Takes`, `Take`), each a recording named by the new `SoundId`, in load order across mods, at most 64 per container; an unknown recording is refused at init.
+- `Load::replace_sound` (unstable) plays a mod's file wherever the game plays one of its recordings; the last mod in load order wins and the log names the one it replaced.
+- `Load::add_sound` reads WAV (8, 16, 24 and 32-bit, and float), FLAC, Ogg Vorbis and MP3 at 8 to 384 kHz, puts an Ogg file's channels in WAV order, trims it (`Trim`), maps its channels (`Channels`), resamples it to 48 kHz, scales it by a gain and encodes it as the game's `FramelessQOA` on background threads: inline up to `INLINE_FRAMES`, streamed past it.
+- `NewSound` takes 1 to `MAX_NEW_TAKES` takes (`NewTake`), picked at random by their chances.
+- A pack's `sounds.toml` takes every container value, a sound's takes, channels, gain and trim, and `[[change]]` and `[[replace]]` tables; Luau has `enshwick.sound.replace`, and `enshwick.sound.change` and `enshwick.sound.add` take the same fields.
+- `Load::add_terrain_material` and `terrain::NewTerrainMaterial` add a
+  terrain material of a mod's own: a copy of one of the game's, its look
+  included, with its own drop item, hardness, health and flattening. Mods'
+  materials take the 11 terrain ids the game leaves free, 117 to 127, in
+  load order, and the twelfth is refused with its reason, as are a
+  server-only mod, a GUID the game names and a hardness past `Unbreakable`;
+  Luau
+  `enshwick.terrain.add_terrain_material()` (#1131).
+- ABI 12.2: `HostApi::terrain_material_add` with `TerrainMaterialAdd`
+  (#1131).
+- Fake host: added terrain materials take the free ids in order, are refused
+  past them and for a material the game lacks, and `Terrain::materials`
+  lists them (#1131).
+- Loader: each material's palette entry, terraforming rules and effects
+  entry are served on both sides, and the look of the material it copies on
+  clients. `mods/enshwick/clones.toml` keeps every material with its
+  fallback, and in a world loaded without the mod its ground loads as that
+  fallback instead of air (#1131).
+- `StatDef::in_group` and `stats::StatGroup`, with the `unstable` feature,
+  show a stat kind's value for the local player as a row of a group of the
+  Character screen, with its name and the description `<name>.description`
+  (`stats::description_key`); the server sends each player's client the
+  values of its own kinds with a group.
+- Item tooltips on clients with Enshwick show a line per stat modifier of an
+  item's own and of each affix it rolled, `+10% Luck`, before the lines of
+  `Load::extend_item_tooltip`.
+- `StatDef::hidden` shows a kind nowhere: no row and no tooltip line.
+- The loader gets a mod's `src/texts.toml`, and a Luau mod's `texts.toml`,
+  as the mod starts, beneath the texts it hands itself, so a stat kind's
+  row and tooltip lines have its name without a call to `Load::texts`.
+- An item's stat line reads through the loader's text `stat.line`, so a
+  language can order the value and the name its own way.
+- The `item-ui` example defines Luck in the Basics tab and the weapon affix
+  Lucky that crafted weapons roll.
+- ABI 12.6: `StatSpec::group` and `StatSpec::flags` with `StatSpec::GROUP_*`
+  and `StatSpec::HIDDEN`.
+- Luau: `group` and `hidden` in a stat definition's table and
+  `enshwick.stats.description_key`.
+- `Frame::item_slot`, with the `unstable` feature, draws an item slot in the
+  game's style in a window or a screen panel and says whether it was clicked
+  or is under the cursor; `Frame::hovered_slot` reads the slot of the game's
+  own inventory screen under the cursor.
+- `Load::extend_item_tooltip`, with the `unstable` feature, adds lines under
+  the game's rows in the tooltip and detail panel of every item with an entity
+  of its own, asked once each time the tooltip shows another item.
+- ABI 12.4: `UiWidget::ITEM_SLOT` with `UiWidget::item` and `count`, the
+  hovered slot in `UiFrame`, `UiTooltipItem`, `UiTooltipFn` and
+  `HostApi::ui_item_tooltip`.
+- The `item-ui` example mod and the book's sections on item slots and item
+  tooltip lines.
+- `abi::LocalInputInfo::EMPTY`, the value a local input read starts from:
+  its header set, no flag and never sampled (`age_ms` is `u64::MAX`).
+- ABI 12.13: `HostApi::buff_type_add` with `BuffTypeAdd` adds a buff type of
+  a mod's own. The loader serves one patch of the game's buff collection
+  with every mod's types.
+- Build filters learn the builder's account: `Placement::account` in Rust
+  and Luau, and `BuildCheck::account` appended to the ABI as minor 12.10. The
+  loader copies each player's account before every server step, so a filter
+  judges a player whose character changed from the next step, without a world
+  read. A client's own prediction gets no account, in the fake host too.
+- `input::ClientSnapshot` reads the local player's `position`, camera `look`,
+  `health` and `stamina` with their maxima, and the action bar's selected
+  slot on any client, a joined one included; `SnapshotPart` gains
+  `Position`, `Look`, `Vitals` and `Actionbar`. ABI 12.28.
+- `Input::client_slots` lists the local player's inventory slots from the
+  client's own copy of the world, each a `PlayerSlot` that says whether it
+  is an action bar slot; `abi::ClientSlot` and `HostApi::client_slots`.
+  ABI 12.28.
+- `CommandAction::Craft`, `MoveItem`, `Equip`, `TakeAll`, `DepositAll` and
+  `Trash` write the game's own crafting, item transfer, equipment and item
+  requests; observed once the client's copy of the inventory changes.
+  `abi::ClientCommand` gains `slot`, `target_slot`, `entity` and `amount`
+  and the kinds `CRAFT` to `TRASH`. ABI 12.28.
+- Fake host: `set_client_slots`.
+- `CommandAction::Chat` sends a line to the world's chat as the local
+  player's own, on any server the client plays on, through the game's own
+  chat; observed once the game's interface queue takes it.
+  `abi::ClientCommand` gains the kind `CHAT` and `MAX_CHAT`. ABI 12.29.
+- `CommandAction::Rebind` binds a key to a mod's control, or clears it, and
+  `CommandAction::SetSetting` sets a mod's setting, each on that mod's page
+  of the loader's Mods screen through the page's own paths, so the loader
+  writes `mod-controls.toml` or the world's settings file as a click does;
+  observed once the write is queued, and `CancelReason::ChangeRefused` when
+  the page refuses the change.
+- `CommandAction::Quit` quits the game from the main menu through the
+  game's own quit command; observed once the interface's queue takes it.
+- `abi::ClientCommand` gains the kinds `REBIND`, `SET_SETTING` and `QUIT`,
+  the fields `key` and `key_slot` and the bound `MAX_SETTING`;
+  `abi::ClientCommandStatus` gains the reason `CHANGE_REFUSED`. The ABI
+  stays 1.0 until its release.
+- `input`: `CommandAction::PressWindowItem`, `PickWindowItem` and `SetWindowText` press a button or a switch, pick an option and set a field's text in the newest window a server's mod shows this client, by the window's and the item's ids, observed once the window shows it, behind `unstable`.
+- `input`: `Input::client_windows`, `ClientWindowItem` and `WindowItemKind` list the items of the windows the client holds with their ids, kinds and lines, behind `unstable`.
+- `input`: `CancelReason::ItemOff` for a window command on an item the window draws off, behind `unstable`.
+- `abi`: `ClientCommand` gains `item` and `text` and the kinds `WINDOW_PRESS` to `WINDOW_TEXT`; `ClientCommandStatus::ITEM_OFF`; `ClientWindowItem` and `HostApi::client_windows`; ABI 12.24.
+- `input`: `ClientSnapshot::prompt_target` and `prompt_verb` name the entity the interaction prompt that shows targets and its verb, behind `unstable`.
+- `input`: `ClientSnapshot::selected_character` names the character the main menu has selected, by its place in the menu's list as `CommandAction::Host` takes it, behind `unstable`.
+- `abi`: `ClientSnapshot` gains `prompt_target`, `prompt_verb` and `character`, with the groups `PROMPT` and `CHARACTER` and `NO_CHARACTER`; ABI 12.26.
+- `input`: `CommandAction::SetWaypoint`, `ClearWaypoint` and `Ping` set, move and clear the local player's waypoint and ping a position, behind `unstable`.
+- `input`: `CommandAction::Host` hosts a world from the main menu by its place in the menu's lists, behind `unstable`.
+- `input`: `CommandAction::OpenMods`, `OpenMod` and `OpenModSettings` open the Mods screen, a mod's page and its settings gear, and `ClientSnapshot::loader_screen` and `loader_screen_mod` name the page that shows, behind `unstable`.
+- `input`: `CommandId::as_u64` and `name()` on `CancelReason`, `JoinFailure`, `JoinPhase` and `LoaderPage`.
+- `abi`: `ClientCommand` gains `position`, `world`, `character` and `online` and the kinds `SET_WAYPOINT` to `OPEN_MOD_SETTINGS`; `ClientSnapshot` gains `loader_screen` and `loader_screen_mod`; ABI 12.23.
+- `unstable`: client commands join a dedicated server from the main menu, by its `host:query_port` and a password the mod gives, and leave a world back to the main menu: `CommandAction::Join`, `CommandAction::Leave` and `input::Password`, whose `Debug` shows none of the password. The loader asks the server's query port for its Steam id and game port, hands the password to the game's own join, which keeps only a hash of it, and keeps, logs and returns none of it.
+- `unstable`: `CommandStatus::phase` follows a join or leave (`JoinPhase`), and a join that ends back at the main menu is `CommandState::Failed` with the `JoinFailure` the client can tell; no two-second limit cancels a join. `ClientSnapshot::server` names the server the client joined through the loader.
+- Append `ClientCommand::JOIN`, `LEAVE`, `MAX_PASSWORD` and the `password` field, `ClientCommandStatus::FAILED` with its `phase` and `failure` fields and constants, and `ClientSnapshot::server` in ABI 12.11.
+- `test`: `FakeHost` takes joins and leaves as the loader does, one at a time, a join outside a world and a leave inside one, keeping the server but never the password; `FakeHost::set_command_phase` sets a join's phase and failure.
+- `unstable`: client commands press a game action for 1 to 2000 ms, as its key would: `CommandAction::Press { action, hold_ms }`, Luau kind `"press"` with `action` by its game name. The loader sets the action's bit in the local player's input after the game builds it, on every step of the hold, so jump, sprint, block, the quick-use slots, an interaction (`ContextualActionTap`) and an attack (`MainhandActionTap` with `MainhandActionRelease`) act as the player's keys do, hosted and on a joined client. Several presses hold at once beside a look or a move; a mod holds one press of each action and four at most, up to eight across all mods, and one that waits two seconds for a free one is cancelled with `TimedOut`. A press ends at its hold, on a key the player presses after it started, on another screen, a new session, the game's input block, a cancel or when its mod turns off, and the bit is the game's own again in the same step.
+- Append `ClientCommand::PRESS` and `ClientCommand::MAX_PRESS_MS` in ABI 12.21.
+- `test`: `FakeHost` takes presses as the loader does: a `GameAction` name the host's reflected `PlayerInputType` names, one press of each action and four at most, and unavailable for an action the host lacks, whatever screen it expects.
+- `DataSelect::selects_items` answers whether a data selection picks items
+  (#1190).
+- `Installed::held_resource` in the test API reads the bytes the game
+  holds for a served resource kept for a rebuild. `Installed::show_icons`
+  builds again every served resource that asked for icons before they
+  showed, as the loader does.
+- `Load::prompt` gives the prompt of every object placed from an item one
+  of the game's verbs (`interactions::Verb`), the game's empty interaction
+  in place of the object's own action, and the mod's own text in the
+  verb's place on clients with Enshwick (`interactions::ObjectPrompt`;
+  unstable). Luau has it as `interactions.prompt`.
+- `FakeHost::prompt` reads the prompt a mod gave an item.
+- ABI 12.3: `HostApi::interaction_prompt` and `abi::InteractionPrompt`.
+- Loader: after its `ready: <n> of <m> mods running` line, the loader's log
+  has one warning per mod that is not running, with its id, version, the
+  first line of its reason and the error code, so the loader's log alone
+  names every mod that did not start.
+- `test::FakeHost::other_mod` names a second mod beside the mod under test, so a test calls the table as that mod.
+- `test::FakeHost::without_altar_code` plays a game build without the altar code: asking for the altars and adding an altar zone filter answer `Status::UNAVAILABLE`.
+- `test::FakeHost::level_table` sets the level cap and what each level needs for the fake's level step.
+- `FakeHost::without_hello(key)` gives a player whose client has not said hello, or has no Enshwick: the windows a mod shows them wait as the loader keeps them, at most `actions::window::MAX_HELD`, the oldest told closed, and `Installed::say_hello(key)` shows them at the hello (#1154).
+- `Installed::drive_until(limit, done)` drives the fake server until `done` holds: it writes the queued transactions, then runs one step of `Ticked::DEFAULT_EVERY`, on the fake's own clock (#1154).
+- `FakeHost::vanilla_templates` gives the fake game's template collection
+  names, so a test names vanilla templates as a console does (#1134).
+- `resources::Output`, the bytes the loader lends a served resource's
+  builder, and `Registry::encode_into`, which writes a value into them
+  (#1124).
+- `WorldError::BadArgs`: a malformed argument or a name the game build
+  does not know, such as `Armour_UpperBody` misspelt, no longer reads as
+  "refused by the world" (#1306).
+- `altars`: `CellBox::grown` widens a zone on every horizontal side,
+  `CellBox::footprint_touches` tells whether two footprints meet whatever
+  their heights, and `CellBox::union_footprint_area` counts the cells
+  that several footprints cover together.
+- `content`: `workshops::FLAME_ALTAR` names the Flame Altar's own
+  workshop, where the recipes that claim an altar and raise its level are
+  made.
+- `test`: `Installed::set_saves_refused` refuses the world's saves from
+  outside the mod, as another mod's hold or the game's own block does, so a
+  test reaches the mod's answer to a refused `World::save`. The shutdown
+  lets go of it (#1237).
+- `input`: `CommandAction::AnswerDialog` answers the loader's dialog of the number the snapshot gave, a mod's or the loader's own, with a response one of its buttons gives, observed once the dialog closes with it, behind `unstable`.
+- `input`: `ClientSnapshot::dialog`, `dialog_buttons` and `dialog_mod` name the dialog that shows by its number, its buttons and its mod, behind `unstable`.
+- `ui`: `Response::ALL` and `Response::of_buttons`.
+- `abi`: `ClientCommand` gains `answer`, `dialog` and the kind `ANSWER_DIALOG`; `ClientSnapshot` gains `dialog_mod`, `dialog_buttons`, `dialog` and the group `DIALOG`; ABI 12.25.
+- `World::change_permissions` takes permission bits from a player in game
+  and gives others on top of their user group, so the game's own server
+  checks refuse what a taken bit guards: `CanEditWorld` digging, bombs,
+  building and breaking, `CanAccessInventories` chests in bases. Each call
+  replaces the mod's own change and empty lists end it, also for a player
+  no longer in game; a bit any mod takes is gone even when another gives
+  it; a change ends when its mod turns off, the player leaves or the world
+  ends. `Player::permissions` and the loader's own admin checks read the
+  bits in force. Unstable, beside `World::can_build`; Luau
+  `enshwick.world.change_permissions()` (#1135).
+- ABI 12.5: `HostApi::change_permissions` (#1135).
+- Loader: the server rebuilds every player's permission byte from their
+  user group each frame (server 26430253), so the loader applies the mods'
+  changes in its world step link before every step of the server's world,
+  under a fuse of its own, one atomic read while no mod changes any
+  (#1135).
+- Fake host: `Installed::permission_change` reads what every mod asked for
+  an account, and `Installed::respawn` moves a player to a new character
+  entity (#1135).
+- `abi::in_fixed_range`, the bound the calls that hand the engine a world
+  position check: each axis finite and below 2^31 metres either way, the
+  range of the engine's 32.32 fixed point.
+- `ecs::checked_fixed` converts metres to fixed point, or gives `None`
+  past that range; scripts reach it as `ecs.checked_fixed`.
+- `abi::Voxel::PER_METRE`, the voxels per metre that `voxels::PER_METRE`
+  now names; ABI 12.27.
+- `FakeHost::mod_file` puts a file, such as a developer tool's
+  `settings.toml`, in the mod's own folder. Each install makes a new folder,
+  `mods/<folder>` in the temp folder, so `Load::export_dir` finds it as the
+  loader's would; it is removed when the install drops, so tests on threads
+  of one process never read each other's files. `Installed::mod_dir` names
+  the folder the mod is given.
+- Add and document unstable prop placement metadata reads, with copied template and optional local corners.
+- Append the headed metadata record and read-only host entry in ABI 12.8, keeping old slots fixed.
+- `test`: `FakeHost` answers placement metadata reads from `item_places` and `placement_box`, without edits.
+- ABI 12.19: the `rekey_resource` host function serves a key from itself
+  as a re-key of another key of its type; inside its patch, a served read
+  of that key builds it without its own re-keys. A re-key to itself or to
+  another type is a bad argument (#1236).
+- Unstable `World::respawn_point` and `World::set_respawn_point` read and move where a player respawns: a spawn point entity with its `PlayerSpawnType` and transform. A move raises the game's own change event, as the game does.
+- Unstable typed game event `PlayerSpawnInfoChangeEvent`, with the character, and the base or the save point's scene as a `UniqueSceneId`.
+- ABI 12.12: `RespawnPointInfo`, `HostApi::respawn_point` and `HostApi::set_respawn_point`.
+- `test`: `FakeHost::spawn_point`, `FakeHost::spawn_point_names` and `FakeHost::respawns_at` place spawn points and respawn points; a set raises the change event as the loader does, and `Installed::respawn_point_moved` raises it as the game does.
+- `Window::map(WindowMap)`: a window from the server holds a map. Its
+  markers (position, label and the values their run gives) show on the
+  player's own Map screen while they hold the window, and the waypoint the
+  player sets there runs the map's `on_marker` action with the values of a
+  marker within 16 m, else its `on_point` action with the waypoint's x, y
+  and z. The server checks each run as any run, and a player gets the window
+  only when they may run both actions. Unstable; Luau `{ Map = { markers,
+  on_marker, on_point } }` (#1143).
+- Loader: the server keeps the map of each window a client holds from the
+  text it carried and looks at those players' waypoints every 100 ms; the
+  client puts the markers of the newest held window's map on the game's map
+  as the loader's own, steps its windows aside while the Map screen is open
+  and draws a line saying to open the map. A build that does not reflect the
+  waypoint lists "map waypoints" as off with its reason (#1143).
+- Fake host: `Installed::set_waypoint` runs what the newest map a player
+  holds asks for at a waypoint, as the loader does, and only when the
+  waypoint moved (#1143).
+- `Frame::back` (Rust) and `frame:back()` (Luau) say when the player pressed
+  Back (Escape, or B on a gamepad) over a mod's window. The press no longer
+  opens the game's pause menu; the mod decides what Back does. The fake
+  loader presses it with `Input::Back`.
+- ABI 12.15: `UiExtension` carries `align`, `shift` and `inset`, which place
+  a screen panel along its edge and away from it, and
+  `UiExtension::placement_holds` checks them. A mod of an older minor keeps
+  its panel centered at its edge.
+- `Load::extend_screen` and `Load::extend_screen_for` take a
+  `ui::PanelPlacement` beside an `ui::Edge`, so a panel can sit clear of the
+  screen's own controls; Luau takes a placement table. Unstable.
+- `FakeLoader::screen_placements` says where each panel of a screen sits.
+- `damage::causes_off` lists the damage causes no filter of `Load::on_damage` gets on the running build, after init; Luau `enshwick.damage.causes_off()`. `DamageCause::to_abi` and `DamageCause::from_abi` convert a cause to and from its ABI number. Unstable (#1181).
+- ABI 12.14: `HostApi::damage_causes_off` (#1181).
+- Fake host: `FakeHost::without_damage_sites` plays a build without the damage sites of some causes, which `damage::causes_off` then lists (#1181).
+- `abi`: `Event::WAYPOINT_CHANGED` with `WaypointData`, and
+  `HostApi::waypoint`, which reads a character's waypoint now, ABI 12.16
+  (#1187).
+- ABI 12.7: `HostApi::transaction_settled` and `abi::TransactionSettledFn`.
+  The loader calls a mod back once, after the step that ends a
+  transaction's run or once a bound passed.
+
+### Changed
+
+- **Breaking:** the ABI is stable at 1.0: `abi::ABI_MAJOR` is 1 and
+  `abi::ABI_MINOR` is 0, so a mod built for ABI 1 loads on every loader of
+  ABI 1 at its minor or a newer one. Every headed struct starts at its whole
+  size, and the loader reads no struct and fills no list whose entries are
+  shorter than that. Rebuild every mod. The ABI 12 minors that other notes
+  of this release name never reached a release: ABI 1.0 holds everything
+  they added. A behaviour those notes give a mod of an older minor, such as
+  a panel kept centered at its edge, is gone with them (#1282).
+- **Breaking:** `abi::HostApi` places the entries added since ABI 12.0 with
+  the other entries of their domain, so their slots move; the C header
+  follows (#1282).
+- `interactions::Interaction` is `#[non_exhaustive]`: code outside enshwick builds one with `Interaction::new`, so a field appended later leaves it as it is.
+- `effects::Effects` is one pointer to what the mod resolved once, whatever features it resolves, so a copy stays cheap as features are appended. Its methods take `self` instead of `&self`, so code that names one as a function item takes an `Effects` by value.
+- `state::ModLocal` methods take `&'static self`, and its value type is `Send + Sync + 'static`.
+- The ABI coverage chapter names the probe checks that run on a server copy: a code patch written over padding and read back, a hook at a system's entry, the server world and world transactions. It marks inventory submits and stopping the server as checked in game with a player, and the book check refuses an entry that rests on the game with no such test.
+- With the `unstable` feature, `interactions::Interaction` has a new public
+  field, `moved`: code built with it that writes an `Interaction` as a struct
+  literal names `moved: None`.
+- **Breaking:** a `#[script]` method's error type implements
+  `script::ErrorKind`, which names the error's kind, or is a `script::Error`
+  with a kind of its own; the kind no longer comes from the error's `Debug`
+  text (#1300).
+- Every public error of the API derives `script::ErrorKind`, so a mod's
+  `#[script]` method may return it (#1300).
+- **Breaking:** `test::Installed::hover_slot` takes the item's own entity
+  as an `Option<Entity>` (#1300).
+- Doc examples build entities with `Entity::from_raw`, never the hidden
+  `Entity::from_engine` (#1300).
+- The content helpers `clone_item`, `list_item`, `clone_station`,
+  `list_workshop`, `list_recipes`, `move_recipes`, `add_recipe_to`,
+  `derive_recipes_in`, `resize_container` and `clone_image` build into an
+  output passed as their last argument and return `Option<()>`, which is
+  `#[must_use]`, so a served build copies no vector out (#1130).
+- `Stats::watch` is per mod: an entity stays watched while any mod watches
+  it, so one mod's stop leaves another's watch, and a mod turned off loses
+  its watches (#1130).
+- Opening the input starts the client snapshot's reads too, so
+  `client_snapshot` answers in a mod's first frame in a game; the fake host
+  answers it only after a draw that follows the first ask (#1130).
+- Opening the world subscribes the mod's scheduler tick, which waits for
+  transactions (#1130).
+- **Breaking:** public records, option structs, game events and growing enums
+  are `#[non_exhaustive]`; option structs build with `new` or `Default`, and
+  optional fields are set by assignment (#1295).
+- **Breaking:** the ABI's headed structs and `HostApi` are
+  `#[non_exhaustive]`; code outside the ABI builds a headed struct with
+  `abi::headed!` or `Headed::blank()`. The ABI version stays 1.0 (#1295).
+- **Breaking:** the engine layouts (`BuffLayout`, `ItemLayout`,
+  `RecipeLayout`, `LootLayout`, `MenuLayout`, `WorkshopLayout`,
+  `ContainerLayout`, `ImageLayout`, `FillTableLayout`) leave the stable
+  surface, and `EngineFacts` is sealed (#1295).
+- **Breaking:** `World::entities`, `near` and `containers`, every
+  `inventory::Reader` read, `Inventories::count` and `slots`, and
+  `Buffs::has` and `types` return `Result<_, WorldError>` instead of an empty
+  answer off the game thread; `set_label`, `altars::set_base_limit` and
+  `Frame::play` return typed errors (#1295).
+- **Breaking:** `on_craft`, `on_build`, `on_join`, `on_rename`,
+  `container_rule` and `on_skill` take a filter that answers anything
+  `Into<Verdict>`, a `bool` and an `Option<bool>` included; `on_chat` takes
+  anything `Into<ChatVerdict>`, a `bool` and a `Verdict` included.
+  `BuildVerdict` is gone (#1295).
+- **Breaking:** in Luau, a filter of `on_craft`, `on_join`, `on_rename`,
+  `container_rule` or `on_skill` that answers a string or any value but
+  `true`, `false` and nil refuses; before, only `false` refused (#1295).
+- **Breaking:** `quests::Holder::Player` holds a `PlayerRef`;
+  `Holder::player` builds one (#1295).
+- **Breaking:** `Entity`'s field is private and `Entity` has no `Default`
+  (#1295).
+- **Breaking:** the `ALL` lists of `PlayerPermissions`, `ui::Response`,
+  `schema_section::Kind` and `ItemSetCategory` are `&'static [Self]` (#1295).
+- **Breaking:** `GameSettings::read` returns a `SettingsRead` (#1295).
+- **Breaking:** `World::component` needs the `unstable` feature, and
+  `NewBuff::saved` is gone for its `is_saved` field (#1295).
+- **Breaking:** error types are named for what failed:
+  `console::RunLineError`, `inventory::RunBatchError` and `RunOpError`,
+  `item_data::SetItemDataError`, `services::CallServiceError`,
+  `state::StoreFileError` and `content::changes::SetFieldError`; `PackError`
+  is `#[non_exhaustive]` (#1295).
+- **Breaking:** a Luau error the API raises is a table of `kind`, `message`
+  and `call`, which prints as `call: message` (#1295).
+- **Breaking:** in Luau, `map.uncover` takes a vector, and the fog of war's
+  methods stay on its own object (#1295).
+- The `Load` methods behind the `typed` feature say that they are unstable
+  (#1295).
+- A mod's key bindings on the Mods screen say when the game also uses a
+  control's key, in place of a note that the game's keys are not checked.
+- A served resource's builder that panics turns off only that resource:
+  the loader builds the key without it until the game restarts, calling it
+  again only in a rebuild of what the game holds, and the log, the status summary, the join line in chat
+  and the Mods screen name the resource off. The mod and its other
+  resources stay on; a builder's `None` still turns the mod off (#1136).
+- A periodic tick handler also runs once at each world's start, before
+  the world load handlers, unless it is paused, so a scheduler task queued
+  in a world load or join handler of a new hosted game belongs to that
+  game (#1136).
+- A Luau mod opens `input` only when one of its scripts names it: a pack
+  that never names `input` starts no client input reads (#1136).
+- The content helpers reserve a build's final length before they copy the
+  base: listing an item in a 256 KiB item registry takes one loan instead
+  of three (#1136).
+- Fake host: a mod whose init or ready fails, or that faults, is off, and
+  none of its callbacks runs after that, as in the loader (#1136).
+- `content::journal::QuestStep::shown_when` and `done_when` are optional:
+  a step left to the loader gets knowledge of its own
+  (`QuestStep::owned`).
+- `rewards::Action::Quest` takes a quest id and follows that quest; `rewards::Action::AnyQuest` follows every quest, as `Action::Quest` did. In Luau, `"Quest"` becomes `"AnyQuest"`, and `{ Quest = id }` follows one quest.
+- `Knowledge::revoke` keeps the seen mark of a flags value, as the game's own grant does, instead of clearing it.
+- `Load::add_sound` returns `AddedSound`, the container and its recordings. Breaking.
+- `NewSound` takes `takes` instead of `file`, and its scene and other container values in `container`. Breaking.
+- `SoundChange` is no longer `Copy`. Breaking.
+- Mod sounds are held as `FramelessQOA` instead of uncompressed, and a WAV file no longer has to be 16-bit at 48 kHz.
+- `Load::add_buff` hands the type to the loader, which builds the buff
+  collection once for every mod instead of once per mod. It refuses an id a
+  mod loaded before added, at the init of the mod that added it second.
+  Unstable.
+- The Mods screen names the game action that shares a mod control's key by the game's own label of it, in the player's language.
+- `HostApi::buff_type_add` refuses a GUID whose content id the calling mod
+  did not declare with `declare_content`, and warns with both mods' names
+  when another mod declared it. `Load::add_buff` declares the id itself.
+- `content::changes::Field::MaxStackSize` and `content::changes::Field::Slots`
+  compile only with the `unstable` feature, as the stability chapter says. A
+  mod without the feature gets a build error where the loader refused the
+  change at run time before, and `Pack::parse` in such a mod names a pack's
+  `max_stack` and `slots` as unknown fields. Data packs the loader reads keep
+  both. Breaking.
+- The `item-ui` example also defines Calm in the Fog Survival group.
+- The fake host reads the caller of every call first, as the loader does: a handle the loader never gave out answers `Status::BAD_ARGS`, and a mod that is off answers `Status::FAULTED` to most calls; it still logs and reads its fault, settings, folders, language, symbols, constants, resources, the mods, missing mods and what is off. A handle that is neither the mod's, a pack's nor another mod's no longer counts as a data pack of side `server`.
+- The fake host checks each argument the way the loader does, before the call does anything, so a null pointer the call needs answers `Status::BAD_ARGS` first.
+- The fake host's level step applies the level and experience writes at the next `tick` and raises `ProgressWritten` for the mod that wrote; a write for a character in no level step is heard as `NO_LEVEL_STEP` at the second tick, and the 257th waiting write answers `Status::BUSY`.
+- `test::Installed::player_left` also removes the player from the game's players.
+- The fake host's scheduler counts its waits on the fake's clock, which only its steps move, so a test that waits sleeps no real time (#1154).
+- The fake host has no world while a mod's `init` runs, as the loader has none then: the world's calls answer `Status::UNAVAILABLE` there, as players, entities, events, teleports and spawns do after `stop_world` (#1154).
+- In the fake host's build of a served resource, a patch that refuses or hands back bytes it was not lent turns its mod off with the loader's reason; a mod's own served read still skips it (#1154).
+- A client that hosts the game gives its own build prediction its player's
+  account, so a build filter that judges by account answers the host's own
+  cursor as the server's world does. A client that joined a server still gives
+  `None`. The fake host gives a hosting client's own prediction its
+  `host_key`.
+- `on_damage` registers on a build that lacks the hit's layout; then only
+  `Impact` is off.
+- `HostApi::serve_resource` refuses a new key whose GUID the calling mod did
+  not declare with `declare_content`. A key served from its own GUID, a key
+  the game's archive holds and an old GUID of the mod's own renames need no
+  declaration.
+- `HostApi::terrain_material_add`, `HostApi::crafting_prop` and the new side
+  of `HostApi::rename_content` refuse a GUID the calling mod did not
+  declare, and warn with the name of the mod that declared it. A rename
+  onto the game's content or onto the old GUID of a later rename passes.
+  The fake host refuses the same calls. Breaking.
+- `HostApi::rename_content` refuses a rename from a GUID another mod
+  declared, and renames in a cycle. Breaking.
+- `Load::rename_content` takes renames only to content ids the mod
+  declared first with `Load::declare`, to the game's content, or to the old
+  GUID of a later rename. Breaking.
+- A console names an action's item or template argument in any case when
+  one item or template has that name; an exact name still wins. A name
+  several share is refused with their GUIDs, at most eight and then how
+  many more (#1134).
+- `Load::serve`'s builder takes the base and its `Output`, writes the
+  resource there and returns `Option<()>`, so a build allocates once and
+  copies nothing out; a builder that built bytes elsewhere ends with
+  `out.copy_from(&bytes)`; an `Output` left empty fails the build as
+  `None` does (#1124).
+- Opening the input with `Load::input`, or a Luau mod's start, starts the
+  local player's held reads, so `local_held` answers in the mod's first
+  frame in a game (#1124).
+- The fake host answers `local_held` only after a draw that follows the
+  first ask, as the loader does (#1124).
+- The loader reads each archive chunk once when it lists the vanilla items
+  that selections pick from: about 50 s per game build in a debug build,
+  0.5 s now (#1124).
+- Luau runtime: a call into a Luau handler costs about 37% less. A damage
+  filter that halves a fall went from about 1.26 µs to about 0.8 µs per hit,
+  against about 34 ns in Rust (`cargo bench -p enshwick-luau --bench calls`,
+  cases `handler/*`). An object's method is now looked up inside the virtual
+  machine, and entering a handler reads the clock once less.
+- `Load::rekey_item` and Luau `enshwick.content.rekey_item`: the re-keys of
+  every mod apply at once, each from the data its new item has before any
+  re-key. In a chain of A to B and B to C, A now takes B's data, where it
+  took C's (#1236).
+- Needs Rust 1.100 (#1122).
+- Terrain materials: a client that serves no terrain material builds the
+  palette worlds, effects and looks as copies of the game's, without
+  decoding them; on client 26430625 a build of the 145 palette worlds took
+  40.7 ms.
+- Luau's `extend_screen` and `extend_screen_for` take a placement table,
+  `{ edge = "Right" }`, where they took an edge name. Unstable.
+- `Load::add_terrain_material` and `terrain::NewTerrainMaterial` need the `unstable` feature, until the game shows a mod's material; Luau `enshwick.terrain.add_terrain_material()` is marked unstable (#1181).
+- Item selections need the `unstable` feature, as the two fields they change do: `Load::change_items`, `content::changes::Items`, `ItemTraits`, `ItemsChange`, `Target::Items`, `Field::selectable`, `ValueError::NotSelectable`, `Installed::item_changes` and `Pack::selections`. A data pack's item selection read without the feature is refused as one that changes nothing (#1181).
+- Loader: one watcher reads the waypoints every 100 ms after the step,
+  while a mod hears `Event::WAYPOINT_CHANGED` or a client holds a map. It
+  raises the event and runs the maps of carried windows on each change.
+  A build that does not reflect the waypoint lists "waypoints" as off with
+  its reason, in place of "map waypoints" (#1187).
+- Fake host: raises `Event::WAYPOINT_CHANGED` after a step and answers
+  `HostApi::waypoint` from its components, as the loader does (#1187).
+- Fake host: `set_waypoint` runs a map only for a waypoint inside the
+  map's frame that moved, remembered while no map is held, as the loader
+  does (#1187).
+- Loader: the watcher stops once every mod that hears the event is off,
+  and a panic in a map's run turns off only the maps, listed as "map
+  runs" (#1187).
+- `World::when_settled` waits through the loader. Its handler runs after
+  the step that writes the transaction whole, a scheduler pass sooner
+  than before. Opening the world no longer subscribes a tick for the mod.
+  When a hosted game ends, the handler runs at once with the transaction
+  failed or expired, never in the next game.
+- A transaction whose undo data expired still lists the props it placed,
+  which stand in the world, until the world ends.
+- Fake host: `end_game` fails or expires the game's transactions as the
+  loader does and runs every `World::when_settled` handler still waiting;
+  waits run only after a step, never at a world's load.
+
+### Fixed
+
+- Two data packs no longer share one `ModLocal` value, so each pack's `World`, `Effects`, map, input, interaction targets and buff types act under its own handle.
+- A reply to a command typed in chat goes to that player's chat whole, a
+  one-line reply of a done action included. Before, that reply went as a
+  notice: beside an interaction prompt it drew in a warning colour on the
+  prompt's line and ran off the screen, and the game's own notice for the
+  same change could hide it (#1172).
+- A script error from an `io::Error` has its `io::ErrorKind`'s name as its
+  kind, such as `NotFound`, not `Os` or `Custom` (#1300).
+- The Luau definitions no longer promise a `Ticket` from `inventory.submit`,
+  leak a link from `change_quest`, or call `can_build` a yes-or-no answer
+  (#1295).
+- Fake host: a prop a transaction places has its position, and loses it
+  when the transaction is undone (#1136).
+- A joined client reads a server mod's settings again: the stat values of
+  the Character screen and the settings snapshot shared one control
+  number, so the client read every snapshot as stat values and its Mods
+  screen showed no server settings. The control messages move to version
+  4, so a loader of an earlier release reads none of them and a join with
+  mods of side both gets the line naming what the player needs.
+- `effects::Effects::teleport_player_to` answers `WorldError::Unavailable`
+  instead of `WorldError::Gone` on a game build that does not reflect
+  `CurrentTransform`, when both players are connected.
+- A mod buff type shows its own icon on a client that read the buff
+  collection before it showed mods' icons. The loader writes the icon into
+  the collection the game holds once the client shows them. Unstable.
+- A fall that a damage filter makes lethal kills the player: the game
+  records the death and `PlayerDied` comes with the cause `FallDamage`. A
+  lethal fall that a filter spares records no death. The fall's own death
+  decision now follows the health the filters left.
+- The fake host runs build filters as on the game's worker threads, where
+  world reads answer `WRONG_THREAD`, and its player reads refuse off the
+  game thread, as the loader's do.
+- `FakeHost` refuses a client command while one of its kind waits only for
+  the same mod, as the loader does, so another mod's waypoint, crafting or
+  item request, or command of the same kind no longer refuses a mod's own;
+  a mod reads and cancels only its own commands (#1287).
+- `input`: a press whose own held action opens a screen, as an interaction opens a chest, ends observed, not cancelled as another screen.
+- `input`: `CommandAction::Host` plays a world and character whose saves sit in Steam's cloud storage, not only in the local one, where the game refused to create the game.
+- `input`: `CommandAction::SetWindowText` keeps its text in a carried window's field, which the game's own text field had written back over at its next draw, and ends observed only once the drawn field holds it.
+- A carried window's text field drawn again after its Run starts empty, instead of showing the last text and sending it again with the next Run.
+- A server's carried windows close when the client leaves the world for the main menu, so none stays over the menu or keeps the Mods screen from opening.
+- `input`: `CommandAction::Host` and `CommandAction::Join` fail at the main menu within a frame or two when the game shows its own error that it could not create the game, instead of `Failed(TimedOut)` after 20 seconds; a host is `Failed(Unknown)`, a join names what the client can tell.
+- A client look or move that waits for another mod's to end is cancelled with `TimedOut` after two seconds, as a command that waits for its effect is; one the builder takes late holds its whole hold, timed from when it was taken.
+- When a mod's rules for who may run its actions change, the server sends
+  each client that mod's carried controls again, not those of every mod
+  with actions, and asks no other mod which actions a player may run. A
+  rules change that comes while a send is on its way goes at the next look
+  (#1235).
+- A mod whose commands turned off after a handler panicked in a typed line
+  shows the feature `commands` off on the Mods screen and in the status
+  summary, and `commands::list`, the console's `enshwick help` and the
+  remote list leave its commands out (#1235).
+- While the chat commands are off after a fault, a chat line that starts
+  with `/` and a mod's command name or alias still leaves the chat, unrun,
+  so the words typed for the mod reach no other player (#1235).
+- Loader: a game a client hosts applies its world's disabled recipes at every
+  world load and applies an edit of the file within a second. The client
+  took its own list, sent back to it through its own connection, as a joined
+  server's list. It then kept the rules of that moment: none at the first
+  world load of a game process, and never an edit while the world ran.
+- Loader: players who join a game a client hosts get its disabled recipes.
+- A mod that declares a content id keeps it when a mod loaded earlier renamed
+  from its GUID: the loader drops that rename and the resources that mod
+  serves under the GUID from another base, a chain of that mod's renames
+  through the GUID skips it, and a warning names both mods (#1190).
+- Fake host: a content id declared after another mod's rename drops that
+  rename and its serves, as in the loader (#1190).
+- A mod item shows its own icon on a client that read the item before it
+  showed mods' icons. Once the client shows them, the loader builds every
+  served resource again that asked for them before, buff types included,
+  and writes the icon into the copy the game holds.
+- Escape, or B on a gamepad, closes a loader dialog again without an
+  answer, and the pause menu does not open. The press binds to the game's
+  own popup window, so it no longer crashes the client. While a dialog
+  shows over a loader or mod window, or the Mods screen, the dialog takes
+  the press, and the window under it stays open.
+- Back (Escape, B) reaches a loader or mod window, and the Mods screen,
+  only while it was drawn in this or the last frame, so a press after the
+  game's own popup closes, or under a Mods screen that turned off, no longer
+  goes to a panel the game no longer draws.
+- A mod window whose mod id and window id together run long no longer
+  stops the client: the game takes window names of at most 64 bytes, so a
+  longer name goes to the game as a short one made from its hash.
+- `FakeHost`: a mod that calls `fault` gets the line the loader writes,
+  `off: <reason> (E2003)`, with its error code.
+- A stat kind with a group shows its Character screen row even while the
+  game's own list of that group is empty, such as Fog Survival outside the
+  Shroud.
+- Mods' item slots, the hovered inventory slot, the Character screen's stat
+  rows and the container rules turn off, with the entry in the log, on a
+  game build that moves a field they share with the game, instead of
+  writing to the old place. A Character screen group whose builder the
+  build swaps with another group's shows no rows. The hovered inventory
+  slot needs only the fields it reads, and a build without the Fog Survival
+  builder's breakdown routes keeps every group's rows but those of an empty
+  group.
+- The fake host answers `send_event`, `net_send`, `stat_watch`, `set_config`, `recipe_rule` and `item_data_get` as the loader does: a send before the events are sealed reaches no one, a message only goes on a channel the mod opened, and a watch, settings write, recipe rule or item data read checks what the loader checks, in its order.
+- A second mod named with `other_mod` has only what it asked for itself: sending the mod's events, writing levels without asking, reading altars it did not open and writing the mod's settings answer as the loader answers.
+- The fake host's level step lets each gain go once the step ends, answers a level or experience write with no world served `Status::UNAVAILABLE`, and as a hosted game ends drops the writes handlers ask for and starts the next game's characters afresh.
+- `FakeHost`'s rebuild of a served resource now runs as the loader's: the
+  patches of every mod that built the bytes of the game's first build run
+  again, a mod turned off since included, over the base kept for it, then
+  the keys whose builds read it; a rebuild of a key the game never built
+  runs no patch.
+- `FakeHost` refuses a rebuild as the loader does: from a mod that is off,
+  of a key the mod does not serve, of a key whose base was not kept, and of
+  a build of another length.
+- The docs of `content::rebuild` and the host's `rebuild_resource` say a
+  rebuild runs the patches of a mod turned off since the first build.
+- `FakeHost::templates()` lists its templates in the game's template collection and serves `template.name`, so `vanilla::template("Enemy_Wolf")` finds the fake's creature and a typo names the near ones (#1154).
+- The fake host names a served resource whose builder panicked as the loader does, such as `served item <guid>` (#1154).
+- A damage filter site that a game build lacks turns off only the causes it
+  serves: hits, falls, the shroud, drowning, freezing and admin kills each
+  arm on their own. The off line in the log, the status summary and the Mods
+  screen names the causes the filters no longer get. Before, one missing site
+  turned off every cause.
+- Support the current dedicated server (game build 1326332): game settings remain available without a world fishing difficulty, native pickup stacks follow the running build's layout, and terrain operations use the reflected world height.
+- Mods screen: a mod without a settings button keeps a place as tall as
+  the Details button the game draws, rather than a height measured at
+  1280x720, so the Details button stays in the same place in every row at
+  any resolution and interface scale, beside icons or text buttons (#1192).
+- The loader's slot widget benchmark helper is built only for tests and
+  the `test` feature, so the shipped loader no longer carries it (#1192).
+- `HostApi::terrain_material_add` and `HostApi::serve_resource` answer a
+  late call as too late before they look at the GUID.
+- The fake host answers a rename after init as too late, as the loader does,
+  and keeps each mod's renames apart.
+- `Load::rename_content` keeps no rename the loader refused, so an item
+  added after a refused rename is served under its own GUID alone.
+- A panel added with `Load::extend_screen` shows beside the Backpack,
+  Character, Map, Journal, crafting and Skill Tree screens: its window now
+  draws just above the in-game menu that draws those screens. Beside every
+  screen it stays below that screen's popups, such as the split stack menu,
+  and below the tooltips and the item being dragged.
+- The `item-ui` example registers its server half (the Luck and Calm each
+  joining player gets, and the Lucky affix on crafted weapons) on every
+  side, so it works in single player and in a game a client hosts.
+- Terrain materials: the end of a joined session takes both the provider's
+  state with a session and the one with none from the game build, so a build
+  that renumbers the provider's states keeps the switch back to the client's
+  own terrain ids, or turns off only that switch with a message naming the
+  state the build lacks.
+- Terrain materials: the end of a joined session takes the provider's state
+  with no session from the game build, so a build that numbers the
+  provider's states differently turns off only the switch back to the
+  client's own terrain ids, with a message naming the build, instead of
+  switching at the wrong moment.
+- A client that hosts a game tells the hosted server's world from its own
+  by the server's thread from its start. Before, a build without the
+  post-step link, or a panic in the step's work, left client game events,
+  notices and the freeing of handed lists stopped for the whole hosted game,
+  with no reason shown (#1134).
+- A client without the server's state link lists its notices off with the
+  reason, and its own game events too when a mod subscribed to them, since
+  it cannot tell a hosted world from its own (#1134).
+- A second Enter after a text field in the Mods screen or a mod's window
+  saved its text no longer presses the window's Back button. The arrows
+  still move the selection, and Back takes Enter once reached (#1134).
+- `Map::uncover` and `Map::uncover_all` uncover the fog of the player who
+  hosts a game on their client; they failed with `Unavailable` (#1124).
+- On a game build without the event streams, the craft filters and the
+  item event filters are listed off with the entry the build lacks, beside
+  the game event delivery, and by the event move when it does not link
+  (#1124).
+- The fake host reports the local input as requested once opening the
+  input or a `local_held` ask started the reads, as the loader does
+  (#1124).
+- A message a server mod sends a client after its hello and before the
+  client took the server's welcome, or while its link starts over, now
+  arrives once the client takes messages, instead of being lost.
+- A player whose slot clears or is taken by another player before the game
+  removes them now raises `PlayerLeft` once, as who joined there.
+- A game build without one building constant keeps the world loaded,
+  shutdown, step and player left events; only the building events go off.
+- `actions`: one run of an action asks its `at` once. Before, a
+  per-player action that named a player asked it twice per run, so a mod
+  that acts in `at` acted twice.
+- `altars`: `Load::limit_altar_level` finds the altar's upgrade recipes by
+  the altar's workshop, never by guessing that the workshop of the first
+  upgrade from level 0 is the altar's. A fake host's
+  `upgrade_recipes` for the altar now name the workshop
+  `workshops::FLAME_ALTAR`.
+- A screen keeps its keys, tab clicks and hover while a mod's panel shows beside it: the Backpack closes on Escape and switches tabs again, and so do the chest screens. Only a click on the panel's own widgets goes to the panel.
+- A panel beside a screen of the in-game menu shows only on its own tab: switching from the Backpack to the Character tab no longer leaves the Backpack's panel over the Character screen. A panel on the in-game menu itself still shows on every tab of a menu opened as a whole, and a panel beside the Social tab draws above the menu.
+- With the `unstable` feature, `Frame::open_screen` names the in-game menu's tab the player sees, not the tab the menu opened on, and `Load::on_screen_changed` fires on a tab change. A server mod's window steps aside for the Map tab as it does for the Map screen.
+- The item-ui example draws its panel at the Backpack's left edge, under the backpack's slots, instead of over the game's item details.
+- In a game hosted from a client, the host's own player reads the game's
+  language in `World::language_of` and in a `BuildingPlaced` or
+  `BuildingRemoved` handler, where it read the fallback before its hello
+  arrived. The fake host answers the same (#1237).
+- `input`: a waypoint or ping whose metres reach 2^31 on an axis, past the game's fixed-point range, is refused on a joined client too.
+- `Load::remove_quest` keeps a quest that another mod's step in a vanilla quest, lore page entry or item set asks for, not only another mod's own quest.
+- A lethal fall that a damage filter spared no longer counts as a death:
+  the game decided on the death from the damage before the filter, so it
+  recorded a player death and the loader raised `events::PlayerDied` for
+  a player who kept their health (#1146).
+- Loader: `HostApi::spawn`, `drop_items`, `teleport`, `weather_at` and
+  `ui_markers` refuse a position past the fixed point's range with
+  `Status::BAD_ARGS`, where a NaN had landed at 0 and a huge value at the
+  range's edge; `build_rights` and `world_persists` refuse a corner past
+  it, not only one that is not finite.
+- Loader: a placed prop or block is refused at 2^29 metres
+  (`Voxel::END` voxels) or more on an axis, the world's voxel range,
+  where it had been let through up to 2^30 metres.
+- Loader: a server window's map shows its markers in range and leaves off
+  one past the fixed point, where one such marker had cleared them all.
+- Loader: a server sound placed within 64 metres below 2^31 reaches remote
+  clients, which had refused the position as it rounded to `f32`.
+- `abi`: `SoundPlay`, `SoundSteer` and `SoundAudience` are in bounds only
+  with a position in that range, not every finite one.
+- Fake host: refuses each of these positions as the loader does, after
+  the same checks the loader runs first, and a placed prop or block
+  outside the voxel range.
+- `Load::remove_quest` logs and leaves out a removal while a step of another mod's quest asks for the quest or one of its steps, by its id or through a game query such as one of `Load::add_query`, following the queries it names in turn; before, only a step that named the quest's id itself held it (#1262).
+- Quest events follow the knowledge both the world and the player twin of a game query read, not only one twin's (#1262).
+- `Load::rekey_item` and Luau `enshwick.content.rekey_item`: re-keys that
+  form a ring of three or more items rotate, where each item took the data
+  of the item two steps on. A re-key joins the ring once its mod is built
+  against ABI 12.19 (#1236).
+- Every published crate carries the license text in its package (#1293).
+- A stat kind's Character screen row shows from the first frame the screen
+  is open in every group, also in an empty group whose builder runs before
+  the Main group's: the loader builds the row itself instead of copying a
+  game row, and links a group's builder only when a kind shows in it.
+- A build that reorders the Character screen's groups still gives each
+  group's rows to its own builder, found by the text the builder reads.
+- Two groups whose builders a build finds at one function show no rows,
+  with the reason, instead of rows under the wrong header.
+- The Character screen's rows no longer turn off when a build moves the row
+  list's count, which the loader does not read.
+- Loader: a served resource whose length the game's archive map stores cut
+  to 24 bits is built from all of its bytes. The client's 44.66 MB
+  `VoxelTemperatureResource` part was served as its first 11.1 MB, and the
+  game, which reads it by its own header, crashed as a world loaded.
+- A mod's read of such a resource from the game's archive returns all of
+  its bytes, not the first 11.1 MB.
+- Loader: every served resource the game holds is followed by zeroed bytes,
+  a page or a sixteenth of its size where that is more. The game reads some
+  resources past their end, such as `VoxelTemperatureResource`, which it
+  reads in whole layers, so a world whose mods served one, even unchanged,
+  crashed the client as it loaded.
+- Loader: the game's map key opens the map under a window from the server
+  that holds a map, with whatever key, mouse button or gamepad button the
+  player bound to it. The loader adds the map's keys to the keys the game
+  lets through its windows while such a window shows, and gives the game
+  its own keys back once the window closes, steps aside for the map, the
+  game opens its own popup or a text field of any window has the caret.
+  Other game keys stay held under the window.
+- Loader: a window from the server that holds a map draws an Open the map
+  button under its map line, which now only says what the window marks
+  there. The window takes the game's own keys while it
+  shows, so the map key did not open the map and its markers could not be
+  used. The button stays off on a build that cannot open the Map screen,
+  and a press the game's queue refuses is tried again for about a second.
+- Terrain materials: once a game a client joined ends, the client serves
+  its own terrain ids again, with the mods that game turned off back on, so
+  a world it hosts next names its mods' materials even when the loader does
+  not see the hosted game start.
+- Terrain materials: a panic while taking a host's terrain ids no longer
+  keeps a client from serving its own again; while serving its own is off,
+  a client takes no host's ids.
+- Terrain materials: a client whose join ends before play starts, because
+  the connection fails, the server is full, the password is wrong, the host
+  kicks it or the player backs out, serves its own terrain ids again, with
+  the mods that join turned off back on. The client no longer waits for a
+  hosted start to do so, and the switch also works while the interface is
+  off.
+- Terrain materials: a client that joins a game takes the terrain ids its
+  host serves before it connects: a dedicated server lists them in the Steam
+  rules `enshwick.terrain`, a hosting client in its lobby. A client whose
+  clone record differs from the host's, or that never had a removed mod,
+  now draws that mod's ground as the host's fallback instead of drawing
+  nothing or another material.
+- Terrain materials: a client running a mod that adds terrain and that the
+  server lacks, loaded before a terrain mod the server runs, is refused a
+  dedicated server's join with a dialog that names the extra mods (error
+  E3002), since the later mod's material would have another id there; so
+  is a client that cannot take the server's terrain ids. In a hosted game
+  the client joins and reads a note.
+- Terrain materials: each world records the materials it was served in
+  `<stem>-mod-data/enshwick/terrain.toml`, and a dedicated server places the
+  removed mods' materials the worlds of its save folder held first, so a
+  world's own ground keeps a free id when more materials are recorded than
+  ids are free.
+- The fake host refuses a data pack or another mod an event, point, content
+  id, stat or affix named in the mod's namespace, as the loader does (#1296).
+- The fake host writes one element of a list setting by its key, such as
+  `per_level[2]`, as the loader does (#1296).
+- A dialog of a data pack or another mod names its owner in the fake host's
+  client snapshot (#1296).
+- Loader: a mod's panel beside a game screen no longer shows its first item
+  slot as selected when the screen opens or the player switches to another
+  screen. A panel slot takes the selected look only under the cursor, from a
+  gamepad move or from a click, and the screen's own selected slot stays the
+  only one.
+- Loader: a loader or mod dialog over a loader or mod window takes the
+  mouse and the keys alone. A click on its buttons answers it, and nothing
+  in the window under it reacts: no second dialog from a button behind it,
+  no page change from the arrow keys or Enter.
+- Loader: a mod's item slot shows the game's hover look under the cursor,
+  as the inventory's own slots do, and joins its window's gamepad
+  navigation.
+- Loader: the interface demo's HUD samples stay on the HUD after its window
+  closes, until they are turned off again or the world ends; a reopened
+  demo shows the samples' toggle and bar as they were.
+- A mod settings slider shows the number it is dragged to while the drag
+  lasts, as the game's own sliders do, instead of the stored value.
+- Under a loader or mod window in a world, the character takes no input:
+  besides the camera and movement, interacting, attacking, jumping, dodging
+  and the hotbar keys wait until the window closes, as under the game's own
+  screens. The cursor and this hold turn on and off together.
+- Escape closes the loader's interface demo window without opening the
+  pause menu.
+- Enter in a text field of the Mods screen or a mod's window saves what
+  the player typed. Before, it pressed the window's Back button and the
+  typing was lost. While a field types, the arrow keys and the stick no
+  longer move the selection.
+- In a world, a loader or mod window or dialog shows the mouse cursor and
+  takes clicks, and the camera and the character no longer move under it.
+  Escape closes a loader dialog, and steps back in a carried window: it ends
+  the typing, then leaves an open form, then closes the window, without
+  opening the pause menu.
+- A page of the Mods screen, and the list after it, opens at its top
+  instead of where the page before it was scrolled.
+- Mod settings sliders show their value: a whole number for whole settings,
+  else two decimals.
+- A click on a text setting of the Mods screen starts the typing.
+- A disabled recipe leaves the crafting menus (by hand, at stations and at
+  survivors); before, only the server refused it.
+- `Frame::hovered_slot` and a mod's slot's `hovered` follow the mouse cursor
+  instead of the slot the player selected; with a gamepad they name the
+  focused slot. Unstable.
+- Back on a loader dialog binds only to a popup node the game holds, so the
+  client no longer faults when the game names the popup's window another
+  way.
+- Fake host: a raw change of a stack size or container slots, which a mod built without `unstable` cannot name, is taken or refused as the loader does, fixed and live, instead of always refused (#1181).
+- Fake host: a live change starts as "times 1" whatever its record says, as the loader starts it (#1181).
+
 ## [1.0.0-alpha.17] - 2026-11-15
 
 ### Added

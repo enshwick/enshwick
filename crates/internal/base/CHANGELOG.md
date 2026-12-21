@@ -7,6 +7,113 @@ see is in the changelog of `enshwick`.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+### Added
+
+- Engine ids of the buff collection, its hash map and its buckets, the
+  fields of a buff type, and the sizes of its impact reference and
+  follow-up (#1153).
+- `resources::Grow`, the sealed byte stores a content helper builds in: an
+  `Output`, a `Vec<u8>` or a `&mut` of either (#1130).
+- `vetoes::Verdict`, the one answer of every filter, with `From<bool>` and
+  `From<Option<bool>>` (#1295).
+- `game_events::NotifyEvent`, the typed notify event, with `NotifyEventType` and `SoundVolumeHint`.
+- A `Field` reads and writes a `Guid`.
+- `peer::MAX_NOTIFIES_PER_STEP` and `peer::PerStep`, the one per-step bound of a mod's calls the loader and the fake host share.
+- `Grow::reserve` (#1136).
+- `events::QuestStarted`, `events::QuestStepDone` and `events::QuestProgressed`.
+- Engine ids of the client's `Music`, `Ui` and `Game` sound scenes.
+- Engine ids of voiced lines, the voice languages, the ambient collection
+  and its environments.
+- Engine ids for the local player's state and the crafting, item transfer,
+  equipment and item requests of its input.
+- The rules of carried window item ids and window names the loader and the fake host refuse a window command by.
+- Engine ids of the client input's waypoint request.
+- Engine ids for `SlotSelection.equipment`, `EquipmentSlotData` and
+  `InventorySlotId`.
+- The client command rules check a join's `host:query_port` target, which the loader and the fake host share.
+- The client command rules take a press, which expects only the world's own screen, and `PRESSES_PER_MOD`, how many presses one mod holds at once.
+- `command_names::FEATURE`, the feature a mod reports off when its typed
+  lines stop running, so the loader lists none of its commands (#1235).
+- Engine ids for the prompt overrides of an interaction offer and for the
+  name of an actor sequence.
+- The loader's log file names, line layout and start lines, in one hidden
+  module that the loader and `cargo enshwick` share.
+- `resources::Output`, the lent bytes a served builder writes into, and
+  `Registry::encode_into`; the value builders encode straight into them
+  (#1124).
+- `__internal::served_content` and `__internal::inventory_queue`: the limits on
+  the content mods serve in one process and on the inventory requests that
+  wait, which the loader and the fake host share (#1294).
+- `__internal::wait_briefly_on_this_thread`: makes the atomic file writes of the
+  calling thread wait about 30 ms per step for a file another handle holds,
+  for a thread that must not stall, or a second again (#1294).
+- `__internal::while_busy`: tries a file step again for about a second while
+  another handle holds the file, whatever the thread's wait (#1294).
+- `ui::Response`, moved here from the ui domain so the client commands answer a dialog by it, with `Response::ALL` and `Response::of_buttons`.
+- `ecs::checked_fixed`, `fixed` for a position the engine can hold and
+  `None` past it, also in the script namespace `ecs`.
+- `rules::is_edit_box`, the edit box the loader and the fake host refuse
+  build-rights and save checks by, and `rules::in_voxel_range`, where
+  they let a prop or block stand.
+- `resources::rekey` and `resources::rekey_value` serve a key from itself
+  as a re-key of another key; the shared build routine builds a re-key's
+  served read of that key without its re-keys (`Build::Unkeyed`), marks
+  the re-key running on its thread and checks a re-key's arguments
+  (`rekeys_another`), for the loader and the fake host alike (#1236).
+- Unstable typed game event `PlayerSpawnInfoChangeEvent` with its `UniqueSceneId`, and the engine ids of the respawn point and its event.
+- The catalogue ids `SCENE_RESOURCE_PLAYER_BOUNDS`, `PLAYER_BOUNDS_WORLD_MIN`
+  and `PLAYER_BOUNDS_WORLD_MAX`, the box a scene keeps players in, and
+  `WORLD_POSITION` with its axes `WORLD_POSITION_X`, `_Y` and `_Z` (#1299).
+- `__internal::waypoints`: the waypoint watcher the loader and the fake
+  share, with each player's waypoint at the last look and the rule for one
+  outside the map's frame (#1187).
+- `__internal::briefly`: runs one write with the calling thread's atomic file
+  writes waiting about 30 ms per step for a held file, then gives the thread
+  its own wait back (#1297).
+- `__internal::held`: tells whether a file write failed because another handle
+  holds the file (#1297).
+
+### Changed
+
+- `state::ModLocal` methods take `&'static self`, and its value type is `Send + Sync + 'static`.
+- Its errors derive `script::ErrorKind`, so a script reads the same kinds
+  without the error's `Debug` text (#1300).
+- **Breaking:** `EngineFacts` is sealed, `ui::Response::ALL` and
+  `schema_section::Kind::ALL` are `&'static [Self]`, and
+  `services::CallServiceError` and `state::StoreFileError` name the
+  errors; `services` is stable (#1295).
+- A served builder's panic answers `Status::FAULTED`, which turns off
+  only its resource (#1136).
+- The scheduler passes on each game's first step, before its world loads
+  (#1136).
+- The engine ids gain `INVENTORY_ACTION_DESTROY` and lose the item action
+  ids `CLIENT_PLAYER_INPUT_ITEM` and `ITEM_ACTION` to `ITEM_ACTION_TRASH`,
+  which nothing reads any more.
+- Under the fake host, the scheduler counts its delays and periods on the fake's clock; in the game it keeps the wall clock (#1154).
+- A served builder takes `(base, out)` and returns `Option<()>`; an `Output`
+  left empty fails the build (#1124).
+- `Host::serve_content` and the scripts' `serve_content` name the loader's
+  limit on served content in their errors (#1294).
+- Needs Rust 1.100 (#1122).
+- The loader and the fake host build served resources through one routine
+  in `__internal::builds`, which picks and runs the patches, turns a failure
+  into its outcome and decides when the first build keeps its base (#1184).
+- Names kept for the process, such as a script's mod ids, are kept once
+  each (#1296).
+
+### Fixed
+
+- Two data packs no longer share one `ModLocal` value, so each pack's `World`, `Effects`, map, input, interaction targets and buff types act under its own handle.
+- A failed atomic write on a thread that waits briefly removes its temporary
+  file once another program lets go of it, so none is left beside the file
+  (#1294).
+- In a build with the fake host's features, the scheduler counts its delays
+  and periods on the fake's clock only once a fake host is installed, and on
+  the wall clock before, so the loader's tests see time pass even when
+  another crate of their build turns those features on.
+
 ## [1.0.0-alpha.17] - 2026-11-15
 
 ### Added

@@ -6,6 +6,132 @@ Each entry names the pull request that made the change.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+### Added
+
+- The generated Luau definitions describe `NewBuff` and
+  `enshwick.buffs.add_buff()` (#1153).
+- The Luau definitions name the container calls, `ContainerPut`, the move an
+  interaction carries and `hide_in_ui` in a batch.
+- The Luau definitions name `enshwick.sound.play`, `stop_all` and the
+  `SoundHandle` they return.
+- The Luau definitions name `enshwick.sound.play_for`, `Audience` and the
+  `RemoteSound` it returns.
+- The generated Luau definitions describe `NewTerrainMaterial` and
+  `enshwick.terrain.add_terrain_material()` (#1131).
+- The Luau definitions name a stat definition's `group` and `hidden`, the
+  `StatGroup` type and `enshwick.stats.description_key`.
+- The Luau definitions name the window commands' fields and `ClientWindowItem`.
+- Include the client command's join and leave, its password, the status's phase and the snapshot's server in generated Luau declarations.
+- The Luau definitions type a client command's `"press"` kind and its `action` field.
+- `cargo enshwick run` installs a mod crate, data pack or Luau mod into a
+  dedicated server, starts it and prints the loader's and the mod's log lines
+  until a world has loaded, then a line per mod, running or off with the
+  loader's reason. Ctrl-C stops only the server it started, in order, and
+  `--watch` rebuilds, reinstalls and restarts on a change in the mod's folder,
+  and starts a server that exited again after the next change that builds.
+  Without `--watch`, a crash makes the tool fail. It says when the server's
+  `enshwick.toml` keeps fewer log lines than the run needs.
+- `cargo enshwick logs [-f] [--mod <id>] [--level <level>]` prints the newest
+  run's log lines, every source merged by time.
+- `cargo enshwick pack zip` packages a mod crate as its release archive: the
+  release DLL under `mods/<id>/`, its id, version and side checked against
+  `Cargo.toml` on Windows.
+- `cargo enshwick generate --from` records the executable's Steam build in
+  its snapshot, from `--steam-build`, else from its kept table, else from
+  Steam's appmanifest beside it, and refuses a build without a kept table
+  whose Steam build none of them names.
+- The Luau definitions name the dialog answer command's `answer` and `dialog` and the snapshot's `dialog`, `dialog_buttons` and `dialog_mod`.
+- The Luau definitions list `enshwick.world.change_permissions` (#1135).
+- Include prop placement metadata types and the reader in generated Luau declarations.
+- The Luau definitions name `World.respawn_point`, `World.set_respawn_point`, `RespawnPoint`, `PlayerSpawnType` and `PlayerSpawnInfoChangeEvent`.
+
+### Changed
+
+- The Luau definitions carry `world.when_settled` and `Settled`, and the
+  per-mod watch and snapshot reads in their docs (#1130).
+- **Breaking:** the Luau definitions give filters an answer of any type, a
+  player argument of any type, and errors as tables of `kind`, `message`
+  and `call` (#1295).
+- The Luau definitions name `Notify`, `NotifyAt`, `NotifyEvent`, `effects.notify` and `sound.on_notify`.
+- The Luau definitions name the quest calls `enshwick.quests.start`,
+  `advance`, `complete`, `reset`, `step` and `signal`, the `Holder` type, a
+  quest step's optional `shown_when` and `done_when`, and its `objectives`.
+- The Luau definitions hold the quest events, the quest reward filter and the optional quest of a reward action.
+- The Luau definitions name `sound.replace` and every field `sound.change` and `sound.add` take.
+- The Luau definitions name `Frame:item_slot`, `Frame:hovered_slot`,
+  `TooltipLines` and `ui.extend_item_tooltip`.
+- `luau` writes `Placement.account`, the builder's account key or nil.
+- `cargo enshwick luau` writes the types of the local player's new client
+  reads, `client_slots` and the crafting and item commands.
+- The Luau definitions name the client command kind `"chat"`.
+- The Luau definitions name the client command kinds `"rebind"`,
+  `"set_setting"` and `"quit"` and their fields `control`, `second`, `key`,
+  `setting` and `value`.
+- The Luau definitions carry the snapshot's prompt target and verb and the main menu's selected character.
+- The Luau definitions carry the waypoint, ping, host and Mods screen commands and the snapshot's loader screen.
+- `cargo enshwick check` type-checks Luau scripts with luau-lsp 1.71.0 (#1349).
+- `cargo enshwick new` on a release of Enshwick writes the requirement
+  `enshwick = "1.0"`, which takes every later release of the major, instead
+  of the exact `=1.0.0`. A mod loads under every loader of its major from
+  the minor it was built with on.
+- `cargo enshwick logs` and `run` read the log files and the loader's start
+  lines through the definition the loader writes them by.
+- `cargo enshwick run` reads each log level key of `enshwick.toml` on its
+  own, so one bad key no longer hides the others; one bad entry in
+  `log_levels` drops that whole table, as the loader does.
+- `cargo enshwick pack zip` names the archive `<id>-<version>.zip`, writes the
+  same bytes for the same files and prints the archive's SHA-256; the folder
+  is the current one when not named.
+- `cargo enshwick install` also installs a data pack or Luau mod folder, and
+  removes the pack files an earlier install left that the pack no longer has,
+  with the folders that leaves empty. It stops with the reason when those
+  files do not read as a pack.
+- Refresh the generated Luau definitions and example copies for the unavailable fishing difficulty and the regenerated engine types.
+- The Luau definitions carry the new texts of `input.local_held` and
+  `map.uncover` (#1124).
+- The Luau definitions list `BadArgs` among the `WorldError` kinds
+  (#1306).
+- The Luau definitions say that `language_of` gives the host of a game
+  hosted from a client the game's language (#1237).
+- The Luau definitions say that the re-keys of `enshwick.content.rekey_item`
+  apply at once, so a ring of items rotates (#1236).
+- Needs Rust 1.100, and `new` pins Rust 1.100.0 in the new crate's
+  toolchain file (#1122).
+- `new` writes no `homepage` that repeats the repository, which Cargo 1.100
+  warns about; the loader shows the repository in its place (#1122).
+- Tests that need the game's files are ignored by default and fail without
+  their variable when run with `--run-ignored` (#1296).
+- `cargo enshwick generate --from` with a server build that has a kept
+  table writes the typed API from the newest server build's snapshot, so
+  retaking an older kept build's snapshot leaves the API as it is.
+- `cargo enshwick generate --from` writes the snapshot of every reflected
+  type to `reflection/` of the game data folder, and `generate` covers it by
+  the `relevant.toml` of the repository it writes into, whichever tree built
+  the tool.
+- `cargo enshwick luau` writes the `PanelPlacement` and `Align` types, and
+  `extend_screen` takes a placement table.
+- The generated Luau definitions mark `enshwick.terrain.add_terrain_material()`
+  and item selections unstable, and describe `enshwick.damage.causes_off()`
+  (#1181).
+
+### Fixed
+
+- `cargo enshwick luau` writes a script method's parameter named after a
+  Luau keyword as `name_`, so the definitions file parses (#1136).
+- `cargo enshwick generate` writes the typed API from the newest Steam
+  build's snapshot, so retaking an older build's snapshot or copying one
+  from a backup no longer rolls the API back. It names each snapshot that
+  records no Steam build.
+- `enshwick.typed.d.luau` no longer declares again the typed game types
+  `enshwick.d.luau` declares, such as `typed_FactionType`.
+- `cargo enshwick types` keeps clear of the typed game types the API's
+  definitions declare, by the names Luau sees.
+- `changelog::join` writes an empty heading of the version in the standard
+  form, with blank lines around it, also when no change file joins it, as
+  for the bare heading release-plz writes (#1285).
+
 ## [1.0.0-alpha.17] - 2026-11-15
 
 ### Added

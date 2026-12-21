@@ -6,6 +6,209 @@ Each entry names the pull request that made the change.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+### Added
+
+- The catalogue answers the ids of `keen::BuffTypeCollectionResource`, its
+  `BuffTypeMap` and `StaticHashMapEntry`, the fields of `keen::BuffType`, and
+  `ImpactProgramReference` and `OnTimeoutHelper` (#1153).
+- Engine routes for the inventory's put of one stack into one slot
+  (`inventory.put_slot`) and the transaction's owner index
+  (`inventory.txn_owners`), on every kept build.
+- Routes find the client's runtime key bindings on every kept client:
+  `input.bindings`, `input.binding_size`, `input.binding_first`,
+  `input.binding_second`, `input.binding_mask`, `input.binding_modifiers`,
+  `input.modifier_size`, `input.modifier_items` and `input.modifier_count`.
+- The catalogue answers the ids of `keen::ecs::NotifyEvent`, its `ecs::Offset` turn, `NotifyEventType` and `SoundVolumeHint`.
+- The route `knowledge.quest_pay` to the game's quest payment, on the server and the client.
+- Engine routes for the client sound system's start, stop, volume,
+  position and playing calls, and the reads from the interface's context
+  to its sound system and scenes, on every kept client; the catalogue
+  answers the ids of `keen::SoundSceneType`'s `Music`, `Ui` and `Game`.
+  The catalogue answers the ids of `keen::VoiceoverResource`,
+  `keen::Voiceover`, `keen::AmbientSfxCollectionResource` and
+  `keen::AmbientEnvironment`.
+- Engine routes for the Character screen's nine attribute row builders, the
+  row push they share and the row size, on every kept client.
+- Engine routes for the item slot widget, its data's init and click flag, the
+  local player's item table, and the item viewer's two sites after its last
+  row with its layout, item and item entity, on every kept client.
+- An engine route for the fall system's branch past its death record, on
+  the kept server and client builds.
+- Catalogue facts for the local player's replicated attributes, slot
+  selection and camera, and for the crafting, item transfer, equipment and
+  item requests of the player's input.
+- The engine route of `ui.post_chat`, the chat window's poster of the
+  player's line, on every kept client.
+- The anchor pattern of `ui.post_quit`, the interface's poster of the
+  quit command, which matches once on every kept client.
+- The engine route of the game's label of a game action, and anchors of the way from the interface state to the main menu's selected character.
+- Facts of the client input's waypoint request and anchors of the main menu's character, world, session and play posters.
+- The catalogue resolves `SlotSelection.equipment` and its
+  `EquipmentSlotData`, and the type `InventorySlotId`.
+- An anchored pattern for the text field's take of its caller's text, with the compatibility reports of the kept builds.
+- Anchor patterns for the interface's posters of the menu's join, password, start of play and back commands, on every kept client.
+- Engine routes for the interaction prompt's site in `player_ui` and the
+  system's context there, catalogue facts for the prompt overrides and the
+  actor sequences, with the compatibility reports of the kept builds.
+- An `extent` take: how far the function an `in` shape lies in writes the
+  object it is handed, the end of its highest store off the stack.
+- Engine routes for the item slot widget's answer bytes and extent, its
+  stack record's count and size, and the extent its slot data init writes
+  (`ui.item_slot_*`), on every kept client.
+- Engine routes for the result record of the inventory's put of one stack
+  into one slot (`inventory.put_out_error`, `inventory.put_out_placed`,
+  `inventory.put_out_left`), on every kept build.
+- Engine routes for the first text each Character screen row builder reads
+  (`ui.attribute_rows_<group>_text`) and the reflected text that opens each
+  group (`ui.attribute_text_<group>`), and for the row and row list fields
+  the game reads (`ui.attribute_row_*`, `ui.attribute_list_*`), on every
+  kept client.
+- The route `ui.node_laid_height` finds where a client UI node keeps the
+  height it was laid out at, on every kept client build (#1192).
+- `SteamBuild::installed` reads the Steam build of a game folder from the
+  appmanifest Steam or SteamCMD keeps for it, and `Side::steam_app` names
+  each side's Steam app.
+- `Catalogue::snapshot_for` writes a snapshot whose first type records its
+  build's Steam build in a key older readers skip, and
+  `snapshot_steam_build` reads it back.
+- The route `net.session_state` finds the online provider's state with a
+  session, which its join passes to its state transition, on every kept
+  client build.
+- The route `net.no_session_state` finds the online provider's state with no
+  session, which its leave passes to its state transition, on every kept
+  client build.
+- Catalogue rows for the respawn point: the spawn point target, `PlayerSpawnPoint` and its kinds, a base's GUID, a scene's id and `PlayerSpawnInfoChangeEvent`.
+- A shape gap, `... n` between two steps, lets up to `n` instructions lie
+  between them, at most two gaps a shape. A skipped instruction never
+  branches and never writes a register the steps before it hold, and when
+  a gap skips any, no direct branch of the function lands on one it skips
+  or on the step after it.
+- Shape holes `?1` to `?9`: one register bound across a shape's steps, as
+  an operand or a memory base, in any width.
+- A shape's `{id}` names a constant entry's value too, such as a reflected
+  field offset, as a displacement (`[?+{id}]`) or an immediate.
+- A `callees` route: among the functions a function calls directly, the one
+  whose code the shape matches.
+- Engine routes for a Character screen row's grid cell
+  (`ui.attribute_row_cell`, `ui.attribute_row_cell_second`) and the byte
+  the submenu's empty row holds 1 in (`ui.attribute_row_hovered_flag`), on
+  every kept client.
+- `Archive::uncut_len` gives a resource's whole length from the length the
+  game's own map gives it.
+- Routes find the keys the client's modal windows let through on every kept
+  client: `ui.pass_refresh`, `ui.pass_bindings`, `ui.pass_set`,
+  `ui.pass_holder`, `ui.pass_on`, `ui.pass_keys`, `ui.pass_count` and
+  `ui.pass_key_size`.
+- The `archive_decode` bench times reading the client's voxel worlds and
+  building each again from its base.
+- The route `net.provider_transition` finds the online provider's state
+  transition, which ends its join, its leave and every online error, on
+  every kept client build.
+- A shape's `?o` memory base: any register but RSP, RBP and RIP, so a
+  local read at the same displacement cannot match (`[?o+*]`).
+- `callers` and `callees` routes may list several functions: each one found
+  is looked through on its own, a match the row's `check` refuses counts
+  as none, two matches find nothing, and every one that finds something
+  must find the same.
+- `Catalogue::all` reads every reflected type of a build, with no roles.
+- `Catalogue::covered` keeps the types a `Relevance` rule gives a role and
+  the types they reach.
+- `Relevance` reads a `relevant.toml` rule; `Relevance::committed` is this
+  crate's own rule, and `RELEVANCE` names its path in the repository.
+- `SNAPSHOTS` names the snapshot folder of the game data folder.
+- An engine route for the item slot's navigation flag
+  (`ui.item_slot_focusable`), which adds a slot to its window's navigation
+  and has its look follow the focus and the cursor, on every kept client.
+- Engine routes for the player input's target selection and buttons, with
+  the compatibility reports of the kept builds.
+- Engine routes for the crafting menus' recipe question, the cursor's screen
+  question, the slider's own value text and the text field's typing start,
+  with the compatibility reports of the kept builds.
+- Routes for the node map lookup the interface binds actions through
+  (`ui.node_find`, `ui.context_nodes`), the slot widget's pointer test
+  (`ui.item_slot_pointer`) and whether the gamepad drives the interface
+  (`ui.context_input`, `ui.input_navigating`), on every kept client.
+
+### Changed
+
+- Builds the engine layouts through their hidden constructors (#1295).
+- A type is a resource when its name ends in `Resource` or `ResourceDb`,
+  so the typed API covers the game's knowledge query database.
+- The catalogue resolves `InventoryActionType::Destroy` and no longer the
+  local player's item action.
+- The compatibility reports of the kept builds hold the new routes.
+- `newest_snapshot` returns a `NewestSnapshot` and ranks snapshots of
+  builds without a kept table by the Steam build they record, not by file
+  write time; a snapshot that records none ranks below every one that
+  does, by write time among its like, and is listed as unranked.
+- `snapshot_build` takes the Steam build the snapshot records and names it.
+- The inventory put's result routes (`inventory.put_out_*`) match only
+  where the three stores go through one base register.
+- The Character screen's row builders (`ui.attribute_rows_<group>`) are the
+  callee of the submenu that reads the reflected text of their own group,
+  no longer the n-th call.
+- The compatibility reports of the kept builds hold the changed routes.
+- Needs Rust 1.100 (#1122).
+- The Character screen's row builders (`ui.attribute_rows_<group>`) match
+  their group's text read only through a register off the stack.
+- The row push (`ui.attribute_row_push`) is found among the callees of
+  every group's builder, no longer only in the Main group's builder, so no
+  group's rows depend on another group's route.
+- The compatibility reports of the kept builds hold the changed routes.
+- `reflect::fnv1a32` is the API's one FNV-1a, re-exported (#1296).
+- Tests that need the game's files are ignored by default (#1296).
+- A build's snapshot keeps every reflected type in `reflection/` of the game
+  data folder, so one snapshot serves every rule. Each tree's tests apply
+  their own `relevant.toml` to it, and a snapshot written in one tree no
+  longer changes the test results of another.
+- The compatibility reports of the kept builds hold the new route.
+- `ui.item_slot_hovered` is `ui.item_slot_focused`: the byte follows the
+  focus, not the cursor.
+
+### Removed
+
+- The routes of each builder's first text read
+  (`ui.attribute_rows_<group>_text`), of the breakdown flag
+  (`ui.attribute_row_breakdown_set`, `ui.attribute_row_breakdown_row`) and
+  of the row list's count (`ui.attribute_list_filled`).
+- The engine route for a slider's own value text, which the loader no
+  longer writes.
+
+### Fixed
+
+- Engine routes find every entry the loader uses on the client of game
+  version 1326332, which reorders and inlines the code around the inventory
+  transfer, base, building, chat, weather, map marker, survivor status,
+  recipe menu, item slot, attribute row, text field, navigation and widget
+  entries.
+- `map.list` and `survivors.ui_map_values` follow the client's grown game
+  context instead of keeping the previous build's offsets.
+- The main menu's command posters for joining, passwords, sessions, worlds
+  and play follow the client's renumbered commands, so a renumbered kind
+  no longer posts another command.
+- The menu action constructor is found by its code pattern, since the
+  client inlines it into every routed caller.
+- Resolve the current dedicated server's engine entries through new server route shapes. Older server builds lose some entries, such as base, building zone and weather page reads; only the current server build is supported.
+- The kept-build route test knows where the quest pay route
+  (`knowledge.quest_pay`) lands on the three older kept servers, so it
+  passes on every kept executable.
+- The route `net.provider_transition` finds the provider's state transition
+  through its leave, which names no state, so it no longer holds only while
+  the session's state is 2.
+- A stable release finds newer releases through GitHub's latest release, so a
+  tag whose release is not published yet is never offered (#1293).
+- The route `net.session_state` skips its join's epilogue, so it no longer
+  depends on how many registers the join restores before its tail jump.
+- A shape's `{id}` for a constant route stands for that route's value or
+  the table's constant, never for a symbol of the same name.
+- `Archive::resource` reads a resource whole when the archive map stores its
+  length cut to its low 24 bits. The map keeps only those bits, so the
+  44.66 MB client `VoxelTemperatureResource` part read as its first 11.1 MB.
+- A store through a 32-bit stack or frame address no longer counts toward
+  how far a function writes the object it is handed (`take = "extent"`).
+
 ## [1.0.0-alpha.17] - 2026-11-15
 
 ### Added
