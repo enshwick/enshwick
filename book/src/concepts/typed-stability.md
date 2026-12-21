@@ -57,5 +57,7 @@ size other than by added fields. The other is a rename the table cannot
 decide. A release of the API crate then carries the
 new items.
 
-A removed field keeps its item, and the item turns off on the builds that
-lack it.
+The items follow the newest build and may change in any release, as
+[everything `unstable` holds](../stability.md#what-unstable-holds) does. A
+type or field the new build removed is gone from them, so a mod that used it
+no longer compiles against that release.
