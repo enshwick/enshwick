@@ -45,6 +45,9 @@ jobs:
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
 
       - name: Publish
+        # Named, bash runs with pipefail; the default shell runs `bash -e`
+        # only, where `cargo publish | tee` passes when cargo fails.
+        shell: bash
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CRATES_IO_TOKEN || steps.auth.outputs.token }}
         run: |
@@ -91,7 +94,6 @@ jobs:
               echo "Every crate is on crates.io already"
               exit 0
             fi
-            # The runner's bash has pipefail: the pipe fails when cargo does.
             if cargo publish --locked "${verify[@]}" "${selected[@]}" 2>&1 | tee "$RUNNER_TEMP/publish.log"; then
               exit 0
             fi
