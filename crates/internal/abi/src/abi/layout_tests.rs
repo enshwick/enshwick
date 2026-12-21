@@ -23,7 +23,7 @@ use source::{constants_in_source, structs_in_source};
 /// the version and rewrites the golden file at it; from the release on,
 /// each change takes the version [`wrong_bump`] asks for. The ABI ships as
 /// 1.0, and the release sets this to true (the maintainer, 2026-11-26).
-const ABI_RELEASED: bool = false;
+const ABI_RELEASED: bool = true;
 
 /// A type's size, alignment and fields in declaration order.
 #[derive(Clone, Debug, PartialEq, Eq)]

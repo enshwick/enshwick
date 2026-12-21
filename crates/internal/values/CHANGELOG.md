@@ -7,6 +7,27 @@ see is in the changelog of `enshwick`.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+### Added
+
+- `script::ErrorKind`, with kinds for `Off` and `io::Error` (#1300).
+- `fnv::fnv1a32_from`, FNV-1a 32 from a seed, for a hash over several
+  pieces in a row (#1306).
+
+### Changed
+
+- **Breaking:** `script::Error::failed` takes an error that implements
+  `script::ErrorKind` and reads its kind from it, `BadArgs` for an empty
+  one (#1300).
+- A `#[script]` method may return a `script::Error`, which keeps its own
+  kind (#1300).
+- **Breaking:** a script error carries a kind, the Rust error's variant name,
+  `BadArgs`, `WrongTime` or `Gone`, and Luau raises it as a table of `kind`,
+  `message` and `call` (#1295).
+- Needs Rust 1.100 (#1122).
+- `Guid::fnv1a` hashes through the API's one FNV-1a (#1296).
+
 ## [1.0.0-alpha.17] - 2026-11-15
 
 ### Added

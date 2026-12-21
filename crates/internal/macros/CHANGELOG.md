@@ -6,6 +6,22 @@ Each entry names the pull request that made the change.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+### Added
+
+- `#[derive(ErrorKind)]` names an enum's variant or a struct's type as the
+  kind a script reads, a raw name without its `r#`, and derives on an enum
+  without variants (#1300).
+
+### Changed
+
+- `#[script]` takes an `impl Into<T>` parameter as `T` from a script
+  (#1295).
+- **Breaking:** `declare_mod!` builds its manifest through a hidden
+  constructor, as `Manifest` is `#[non_exhaustive]` (#1295).
+- Needs Rust 1.100 (#1122).
+
 ## [1.0.0-alpha.17] - 2026-11-15
 
 ### Changed

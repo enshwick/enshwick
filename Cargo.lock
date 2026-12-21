@@ -157,7 +157,7 @@ checksum = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"
 
 [[package]]
 name = "cargo-enshwick"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -536,7 +536,7 @@ checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
 
 [[package]]
 name = "enshwick"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "criterion",
  "document-features",
@@ -566,7 +566,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-abi"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "bytemuck",
  "enshwick",
@@ -580,7 +580,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-actions"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "bytemuck",
  "enshwick",
@@ -596,7 +596,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-base"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "aho-corasick",
  "bytemuck",
@@ -620,7 +620,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-content"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "bcdec_rs",
  "enshwick",
@@ -640,7 +640,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-core"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "enshwick",
  "enshwick-abi",
@@ -720,7 +720,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-fake"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "bytemuck",
  "enshwick",
@@ -737,7 +737,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-gamedata"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "criterion",
  "ed25519-dalek",
@@ -761,7 +761,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-inventory"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "enshwick",
  "enshwick-abi",
@@ -781,7 +781,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-knowledge"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "arc-swap",
  "criterion",
@@ -802,7 +802,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-loader"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "arc-swap",
  "arrayvec",
@@ -835,11 +835,11 @@ dependencies = [
 
 [[package]]
 name = "enshwick-loader-start"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 
 [[package]]
 name = "enshwick-loader-stub"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "enshwick-loader-start",
  "windows-sys 0.101.0",
@@ -847,7 +847,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-luau"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "arc-swap",
  "cargo-enshwick",
@@ -865,7 +865,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-macros"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -875,7 +875,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-packs"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "enshwick",
  "enshwick-abi",
@@ -897,7 +897,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-typed"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "enshwick",
  "enshwick-values",
@@ -906,7 +906,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-ui"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "claxon",
  "enshwick",
@@ -927,7 +927,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-values"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "bytemuck",
  "const-sha1",
@@ -941,7 +941,7 @@ dependencies = [
 
 [[package]]
 name = "enshwick-world"
-version = "1.0.0-alpha.17"
+version = "1.0.0"
 dependencies = [
  "enshwick",
  "enshwick-abi",

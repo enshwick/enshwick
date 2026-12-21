@@ -7,6 +7,83 @@ see is in the changelog of `enshwick`.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+### Added
+
+- `Load::add_buff` adds a buff type of a mod's own on both sides and returns
+  its `BuffTypeId`; Luau `enshwick.buffs.add_buff()`. Unstable (#1153).
+- `Load::add_container` and `Load::container_rule`, the containers a mod adds
+  and which stacks containers take, and `Batch::hide_in_ui` and
+  `Inventories::show_pickup` for the game's pickup message, all with the `unstable` feature.
+- The `typed` feature turns on the game's key bindings of `input`.
+- `Load::on_notify`, and `enshwick.sound.on_notify` in Luau.
+- With the `typed` feature, `Load::add_quest` starts counting the
+  objectives of the quest's steps.
+- `Load::remove_quest` and, with the `unstable` feature,
+  `Load::change_journal_page` and `Load::remove_journal_page`, with their
+  Luau mirrors in `enshwick.content`.
+- `Load::add_item_set` adds an item set to the journal's collections with
+  its two queries and a pay row the game pays once;
+  `Load::change_item_set` and `Load::remove_item_set` change and remove a
+  vanilla set with its pay row; with their Luau mirrors.
+- `Load::add_knowledge_rule` adds a rule to the game's trigger list,
+  `Load::knowledge_rules` reads the game's, and
+  `Load::change_knowledge_rule` and `Load::remove_knowledge_rule` change
+  one and turn one off in its place; with their Luau mirrors.
+- `Load::add_query` adds a query to the game's query database, which the
+  game evaluates as its own, and `Load::game_query` finds one of the
+  game's queries by name; with their Luau mirrors.
+- `Load::on_quest_reward`, and `enshwick.quests.on_quest_reward` in Luau.
+- With `unstable`, Luau's `enshwick.sound` namespace holds `play`,
+  `stop_all` and `play_for` beside its start-time functions.
+- `Load::add_voiceover`, `Load::change_voiceover` and `Load::add_music`,
+  and the same in Luau's `enshwick.sound`.
+- `Load::replace_sound`, and `enshwick.sound.replace` in Luau.
+- `Load::add_terrain_material` adds a terrain material of a mod's own and
+  returns its voxel id for the run; Luau
+  `enshwick.terrain.add_terrain_material()` (#1131).
+- `Load::extend_item_tooltip`, and `enshwick.ui.extend_item_tooltip` in
+  Luau.
+- `Load::prompt` and its Luau part in `interactions` (unstable).
+- A test that every script description reads in a language other than
+  Luau: plain identifiers, one shape per type name, and no function handed
+  to a script (#1124).
+- `damage::causes_off` in the Luau namespace `damage` (#1181).
+
+### Changed
+
+- Doc examples build entities with `Entity::from_raw`, never the hidden
+  `Entity::from_engine` (#1300).
+- **Breaking:** the `Load` filters take answers `Into<Verdict>`, and the
+  `Load` methods behind the `typed` feature say that they are unstable
+  (#1295).
+- `Load::add_sound` returns `AddedSound`. Breaking.
+- The loader reaches the shared walk of an inventory's links through the
+  hidden support module (#1287).
+- `Load::rename_content` says to declare each content id renamed to first;
+  the Luau definitions follow.
+- `Load::serve`'s builder writes into its `Output` (#1124).
+- The `Load::remove_quest` docs say a removal is refused while another mod's quest asks for the quest or one of its steps through a game query (#1262).
+- The docs of `Load::rekey_item` state that every mod's re-keys apply at
+  once, each from the data its new item has before any re-key, in place of
+  the limit on rings of items (#1236).
+- Needs Rust 1.100 (#1122).
+- `Load::extend_screen` and `Load::extend_screen_for` take an `Edge` or a
+  `PanelPlacement`, and their Luau forms a placement table. Unstable.
+- `Load::add_terrain_material` and `Load::change_items` need the `unstable`
+  feature, with their Luau entries. Breaking (#1181).
+- `Load::on_waypoint` documents the loader's watcher: it fails only after
+  `init` or before the map is reachable (#1187).
+
+### Removed
+
+- `fake` no longer names `enshwick-knowledge/fake`, which is gone (#1296).
+
+### Fixed
+
+- The rustdoc of `Load::remove_quest` names every kind of entry that holds a removal.
+
 ## [1.0.0-alpha.17] - 2026-11-15
 
 ### Changed

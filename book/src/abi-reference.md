@@ -64,7 +64,7 @@ alpha's tag from git, as `cargo enshwick new` writes it:
 
 ```toml
 [dependencies]
-enshwick = { git = "https://github.com/enshwick/enshwick", tag = "v1.0.0-alpha.17" }
+enshwick = { git = "https://github.com/enshwick/enshwick", tag = "v1.0.0" }
 ```
 
 A tag never moves, so `cargo update` keeps the mod on that alpha.
