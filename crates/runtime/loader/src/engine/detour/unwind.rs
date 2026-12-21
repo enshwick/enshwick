@@ -90,7 +90,7 @@ pub(super) fn register(block: usize) {
             core::ptr::null(),
         )
     };
-    if !added {
+    if added == 0 {
         crate::log!(WARN, "hook trampolines at {block:#x} have no unwind data");
     }
 }

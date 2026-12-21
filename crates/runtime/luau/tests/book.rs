@@ -206,12 +206,16 @@ mod tests {
         };
         let dir = std::env::temp_dir().join(format!("enshwick-book-luau-{}", std::process::id()));
         let blocks = lay_out(&dir);
-        // A known error, so a luau-lsp that checked nothing fails the test.
+        // A known error with no mode line, as the blocks have none, so a
+        // luau-lsp that checked nothing in their mode fails the test.
         let canary = dir.join("canary.luau");
         std::fs::write(&canary, "local wrong: number = \"canary\"\n").unwrap();
         let out = Command::new(tool)
             .arg("analyze")
             .arg("--formatter=plain")
+            // luau-lsp 1.71 turns on the new solver, whose nonstrict mode
+            // reports no type error, not even a call that does not exist.
+            .arg("--flag:LuauSolverV2=false")
             .arg(format!(
                 "--definitions:@enshwick={}",
                 dir.join("enshwick.d.luau").display()

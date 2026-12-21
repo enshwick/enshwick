@@ -438,7 +438,7 @@ lib/count.luau:2.7-2.12: LocalUnused: Variable 'unused' is never used; prefix wi
             return;
         };
         assert!(done.is_err(), "{out}");
-        assert!(out.contains("main.luau:2:13: error:"), "{out}");
+        assert!(out.contains("main.luau:2:1: error:"), "{out}");
         assert!(out.contains("\"PlayerJoined\""), "{out}");
     }
 
