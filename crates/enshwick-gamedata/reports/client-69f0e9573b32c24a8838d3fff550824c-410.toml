@@ -2,20 +2,25 @@
 # `sealed` ties it to the code that finds it, so a report edited by hand or
 # left behind by that code fails `cargo xtask check`.
 
-sealed = "be8c0d5b4a0ae6be1f9efa87a49907abb29e5405c0f2db30b311c952ae4d468a"
+sealed = "baa9f2965c7ce84c219f25bee06feb181b41424dbdb32e361b762a30014379af"
 build = "client, game 1269579, executable 69f0e9573b32c24a8838d3fff550824c/410"
 side = "client"
 game_version = 1269579
 checked = "2026-11-14"
-entries = 984
-routed = 956
-missing = ["bases.base_ids", "bases.record_base_id", "net.message_release", "ui.prompt_site"]
+entries = 893
+routed = 870
+missing = ["access.object_id", "access.object_kind", "bases.allocator", "bases.answer_box", "bases.answer_size", "bases.base_ids", "bases.cursor", "bases.cursor_balancing", "bases.grouping", "bases.heap_free", "bases.holder_at", "bases.item_altar", "bases.kind", "bases.max_altars_reached", "bases.new_base", "bases.record_base_id", "bases.record_list_all", "bases.record_list_kept", "bases.sort", "bases.sort_all", "bases.sort_answer_word", "bases.sort_entity_position", "building.corner_size", "building.cursor_no_permission", "building.no_build_test", "building.seam_check", "building.zone_entry_ignored", "building.zone_entry_size", "building.zone_list_count", "building.zone_list_entries", "inventory.copy_empty_state.view", "inventory.desc_size", "inventory.move_all", "inventory.move_amount", "inventory.txn_new", "net.message_release", "recipe.menu_known", "survivors.cursor_return", "survivors.cursor_return_a", "survivors.cursor_return_b", "survivors.ui_map_values", "ui.button", "ui.button_align", "ui.button_extent", "ui.button_icon", "ui.button_icon_shown", "ui.button_kind", "ui.button_padding_x", "ui.button_padding_y", "ui.button_scale", "ui.dropdown", "ui.dropdown_enabled", "ui.dropdown_extent", "ui.dropdown_external", "ui.dropdown_init", "ui.entry_value", "ui.item_slot_focusable", "ui.item_slot_focused", "ui.item_slot_init", "ui.item_slot_init_end", "ui.item_slot_state", "ui.item_slot_state_local", "ui.menu_tab", "ui.nav_axis", "ui.nav_end", "ui.nav_extent", "ui.nav_flags", "ui.nav_highlight", "ui.nav_init", "ui.nav_input", "ui.nav_input_kind", "ui.nav_kind", "ui.nav_layer", "ui.nav_sound", "ui.nav_wrap", "ui.node_height", "ui.node_min_height", "ui.post_join", "ui.post_password", "ui.post_password_len", "ui.post_play_world", "ui.post_session", "ui.post_start_play", "ui.prompt_site", "ui.recipe_highlighted", "ui.scroll_input", "ui.scroll_nav", "ui.separator", "ui.separator_height", "ui.separator_margin", "ui.separator_offset", "ui.text_field_start", "ui.text_field_state_key", "ui.toggle_label", "ui.tooltip_plain_site"]
 unread = ["attribute.experience_needed_slot", "attribute.fuel_max_slot", "attribute.health_adder_slot", "attribute.health_max_slot", "attribute.mana_adder_slot", "attribute.mana_max_slot", "attribute.shroud_max_slot", "attribute.stamina_adder_slot", "attribute.stamina_max_slot"]
+
+[[feature]]
+name = "altars"
+state = "partly"
+missing = ["building.corner_size", "building.seam_check", "building.zone_entry_ignored", "building.zone_entry_size", "building.zone_list_count", "building.zone_list_entries"]
 
 [[feature]]
 name = "bases"
 state = "partly"
-missing = ["bases.base_ids", "bases.record_base_id"]
+missing = ["bases.base_ids", "bases.cursor", "bases.cursor_balancing", "bases.grouping", "bases.holder_at", "bases.new_base", "bases.sort", "bases.sort_all", "bases.sort_answer_word", "bases.sort_entity_position", "bases.item_altar", "bases.max_altars_reached", "bases.allocator", "bases.answer_box", "bases.answer_size", "bases.kind", "bases.record_base_id", "bases.record_list_all", "bases.record_list_kept", "bases.heap_free"]
 
 [[feature]]
 name = "carrier"
@@ -23,6 +28,46 @@ state = "partly"
 missing = ["net.message_release"]
 
 [[feature]]
+name = "client_control"
+state = "partly"
+missing = ["ui.menu_tab", "ui.post_join", "ui.post_password", "ui.post_password_len", "ui.post_start_play", "ui.post_session", "ui.post_play_world", "ui.recipe_highlighted"]
+
+[[feature]]
 name = "interaction_prompts"
 state = "partly"
 missing = ["ui.prompt_site"]
+
+[[feature]]
+name = "interactions"
+state = "partly"
+missing = ["access.object_id", "access.object_kind"]
+
+[[feature]]
+name = "inventory"
+state = "partly"
+missing = ["inventory.copy_empty_state.view", "inventory.desc_size", "inventory.move_all", "inventory.move_amount", "inventory.txn_new"]
+
+[[feature]]
+name = "recipes"
+state = "off"
+missing = ["recipe.menu_known"]
+
+[[feature]]
+name = "rights"
+state = "partly"
+missing = ["building.no_build_test", "building.zone_entry_ignored", "building.zone_entry_size", "building.zone_list_count", "building.zone_list_entries"]
+
+[[feature]]
+name = "survivors"
+state = "partly"
+missing = ["survivors.cursor_return", "survivors.cursor_return_a", "survivors.cursor_return_b", "survivors.ui_map_values"]
+
+[[feature]]
+name = "ui"
+state = "partly"
+missing = ["ui.button", "ui.button_align", "ui.button_extent", "ui.button_padding_x", "ui.button_padding_y", "ui.button_scale", "ui.button_kind", "ui.button_icon", "ui.button_icon_shown", "ui.dropdown", "ui.dropdown_enabled", "ui.dropdown_external", "ui.dropdown_extent", "ui.dropdown_init", "ui.entry_value", "ui.item_slot_focusable", "ui.item_slot_focused", "ui.item_slot_init", "ui.item_slot_init_end", "ui.item_slot_state", "ui.item_slot_state_local", "ui.nav_axis", "ui.nav_end", "ui.nav_extent", "ui.nav_flags", "ui.nav_highlight", "ui.nav_init", "ui.nav_input", "ui.nav_input_kind", "ui.nav_kind", "ui.nav_layer", "ui.nav_sound", "ui.nav_wrap", "ui.node_height", "ui.node_min_height", "ui.scroll_input", "ui.scroll_nav", "ui.separator", "ui.separator_height", "ui.separator_margin", "ui.separator_offset", "ui.text_field_state_key", "ui.text_field_start", "ui.toggle_label", "ui.tooltip_plain_site"]
+
+[[feature]]
+name = "vetoes"
+state = "partly"
+missing = ["building.cursor_no_permission"]

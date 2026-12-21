@@ -81,7 +81,6 @@ impl Engine {
         // (`MenuLayout::read`). Action 1 is Back, as the pause menu builds it.
         unsafe { new(spec.ptr(), 1, 1) };
         spec.u64(layout.action_node, node.get());
-        spec.u8(layout.action_bound, 1);
         // SAFETY: `query` is the game's `ui.action_query`, checked in
         // `Engine::resolve`, on the spec `new` filled, bound to a node the
         // game's node map holds, checked above; the details out may be null,

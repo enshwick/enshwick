@@ -2,7 +2,7 @@
 # `sealed` ties it to the code that finds it, so a report edited by hand or
 # left behind by that code fails `cargo xtask check`.
 
-sealed = "8f5731dbee5d83b3998b50b610c9c12f97e77f2d642a7dd477a014259fcc101f"
+sealed = "6a0c3fddce598a81a67e3cc47423040946686bb30b82ff7c15bf3f29e5f5d2bc"
 build = "server, Steam build 26319703, game 1283531, executable 1c129660cd6efc4f9f0b21652d5ff2bf/479"
 side = "server"
 steam_build = 26319703
