@@ -10059,9 +10059,9 @@ take = "address"
 id = "~fn:ui.attribute_row_widget"
 sides = ["client"]
 in = "~fn:ui.attributes"
-shape = ["lea rcx,[rbx+r8*1]", "lea rdx,[rbp]", "call *"]
+shape = ["lea rdx,[rbp]", "call *"]
 nth = 1
-of = 9
+of = 10
 take = "address"
 
 [[route]]
